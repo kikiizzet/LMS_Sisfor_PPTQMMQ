@@ -3,11 +3,11 @@
 @section('main-content')
 <style>
     :root {
-        --primary-gradient: linear-gradient(135deg, #0061ff 0%, #60efff 100%);
+        --primary-color: #2563eb;
     }
 
     .content-wrapper {
-        background: radial-gradient(circle at top right, #f8faff, #ffffff);
+        background: #f8fafc;
         min-height: 100vh;
         width: 100%;
     }

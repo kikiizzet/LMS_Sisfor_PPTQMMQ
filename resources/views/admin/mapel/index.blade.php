@@ -7,7 +7,7 @@
     }
 
     .content-wrapper {
-        background: radial-gradient(circle at top right, #f8faff, #ffffff);
+        background: #f8fafc;
         min-height: 100vh;
         width: 100%;
     }

@@ -9,6 +9,9 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Tom Select (Searchable Dropdown) -->
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
     
     <!-- ApexCharts for Modern Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
@@ -113,7 +116,7 @@
             content: '';
             flex-grow: 1;
             height: 1px;
-            background: linear-gradient(90deg, rgba(71, 85, 105, 0.2) 0%, rgba(71, 85, 105, 0) 100%);
+            background: rgba(71, 85, 105, 0.2);
             margin-left: 12px;
         }
 
@@ -124,7 +127,7 @@
         }
 
         #sidebar ul li a.active { 
-            background: linear-gradient(90deg, rgba(14, 165, 233, 0.15) 0%, rgba(14, 165, 233, 0.02) 100%);
+            background: rgba(37, 99, 235, 0.15);
             color: #38bdf8; 
             font-weight: 600;
             border-left: 3px solid #0ea5e9;
@@ -215,7 +218,11 @@
             display: block;
         }
 
-        /* Card & Button Enhancements */
+        /* Fix Pagination Icon Sizing */
+.pagination svg { width: 1.15rem !important; height: 1.15rem !important; display: inline-block !important; vertical-align: middle; }
+.pagination .page-item .page-link { display: inline-flex; align-items: center; justify-content: center; }
+
+/* Card & Button Enhancements */
         .card { 
             border: none; 
             border-radius: 16px; 
@@ -414,7 +421,7 @@
         [data-theme="dark"] .btn-action.btn-delete { background: rgba(107,114,128,0.15) !important; color: #94a3b8; }
 
         /* ---- Avatar circle (Daftar page) ---- */
-        [data-theme="dark"] .avatar-circle { background: linear-gradient(135deg, #1e40af 0%, #0ea5e9 100%) !important; }
+        [data-theme="dark"] .avatar-circle { background: #2563eb !important; }
 
         /* ---- Card footer & alerts ---- */
         [data-theme="dark"] .card-footer { background: #1e293b !important; border-top-color: #334155 !important; }
@@ -579,7 +586,7 @@
         .avatar-circle {
             width: 40px !important;
             height: 40px !important;
-            background: linear-gradient(135deg, #0ea5e9, #6366f1) !important;
+            background: #2563eb !important;
             color: white !important;
             display: flex !important;
             align-items: center !important;
@@ -633,13 +640,13 @@
 
         /* Primary button refinement */
         .btn-primary {
-            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+            background: #2563eb !important;
             border: none !important;
             font-weight: 600 !important;
         }
         .btn-primary:hover {
-            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
-            box-shadow: 0 6px 16px rgba(14,165,233,0.25) !important;
+            background: #1d4ed8 !important;
+            box-shadow: none !important;
             transform: translateY(-1px);
         }
 
@@ -706,6 +713,7 @@
         </div>
         
         <ul class="list-unstyled mt-2">
+            @if(!auth()->user()->isKepalaPesantren())
             <li class="menu-label">Menu Utama</li>
             <li>
                 <a href="{{ route('dashboard') }}" class="{{ Request::is('dashboard') ? 'active' : '' }}">
@@ -713,10 +721,15 @@
                 </a>
             </li>
 
-            <li class="menu-label">Input & Master Data</li>
+            <li class="menu-label">Master Data</li>
             <li>
-                <a href="{{ route('admin.guru.index') }}" class="{{ Request::is('admin/guru*') ? 'active' : '' }}">
-                    <i class="bi bi-person-badge me-3"></i> Data Guru
+                <a href="{{ route('admin.santri.index') }}" class="{{ Request::is('admin/santri*') ? 'active' : '' }}">
+                    <i class="bi bi-person-lines-fill me-3"></i> Data Santri
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.santri.assignments') }}" class="{{ Request::is('admin/tahfidz/penugasan*') ? 'active' : '' }}">
+                    <i class="bi bi-person-check me-3"></i> Pengampu Tahfidz
                 </a>
             </li>
             <li>
@@ -725,18 +738,13 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('admin.ekstrakurikuler.index') }}" class="{{ Request::is('admin/ekstrakurikuler*') ? 'active' : '' }}">
-                    <i class="bi bi-star-fill me-3"></i> Ekstrakurikuler
-                </a>
-            </li>
-            <li>
-                <a href="{{ route('admin.santri.index') }}" class="{{ Request::is('admin/santri*') ? 'active' : '' }}">
-                    <i class="bi bi-person-lines-fill me-3"></i> Data Santri
-                </a>
-            </li>
-            <li>
                 <a href="{{ route('admin.mutasi-kelas.index') }}" class="{{ Request::is('admin/mutasi-kelas*') ? 'active' : '' }}">
                     <i class="bi bi-arrow-left-right me-3"></i> Mutasi Kelas
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.guru.index') }}" class="{{ Request::is('admin/guru*') ? 'active' : '' }}">
+                    <i class="bi bi-person-badge me-3"></i> Data Guru
                 </a>
             </li>
             <li>
@@ -745,18 +753,32 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('raport-kmi.grid') }}" class="{{ Request::is('raport-kmi/grid') ? 'active' : '' }}">
-                    <i class="bi bi-grid-3x3-gap-fill me-3 {{ Request::is('raport-kmi/grid') ? '' : 'text-warning' }}"></i> Smart Grid Input
+                <a href="{{ route('admin.ekstrakurikuler.index') }}" class="{{ Request::is('admin/ekstrakurikuler*') ? 'active' : '' }}">
+                    <i class="bi bi-star-fill me-3"></i> Ekstrakurikuler
                 </a>
             </li>
-                        <li>
+
+            <li class="menu-label">Mutabaah & Harian</li>
+            <li>
                 <a href="{{ route('admin.presensi.index') }}" class="{{ Request::is('admin/presensi*') ? 'active' : '' }}">
                     <i class="bi bi-calendar2-check me-3"></i> Presensi Harian
                 </a>
             </li>
-<li>
+            <li>
+                <a href="{{ route('admin.tahfidz-progress.index') }}" class="{{ Request::is('admin/tahfidz-progress*') ? 'active' : '' }}">
+                    <i class="bi bi-book-half me-3"></i> Progress Hafalan
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('admin.akhlak.index') }}" class="{{ Request::is('admin/akhlak*') ? 'active' : '' }}">
                     <i class="bi bi-journal-check me-3"></i> Penilaian Akhlak
+                </a>
+            </li>
+
+            <li class="menu-label">Input Nilai Rapor</li>
+            <li>
+                <a href="{{ route('raport-kmi.grid') }}" class="{{ Request::is('raport-kmi/grid') ? 'active' : '' }}">
+                    <i class="bi bi-grid-3x3-gap-fill me-3 {{ Request::is('raport-kmi/grid') ? '' : 'text-warning' }}"></i> Smart Grid Input
                 </a>
             </li>
             <li>
@@ -770,7 +792,31 @@
                 </a>
             </li>
 
-            <li class="menu-label">Laporan & Rekap</li>
+            <li class="menu-label">Laporan & SPK</li>
+            <li>
+                <a href="{{ route('admin.spk.index') }}" class="{{ Request::is('admin/spk-fuzzy-saw*') ? 'active' : '' }}">
+                    <i class="bi bi-award-fill me-3 text-warning"></i> SPK Santri Berprestasi
+                </a>
+            </li>
+            @else
+            <li class="menu-label">Menu Kepala Pesantren</li>
+            <li>
+                <a href="{{ route('admin.spk.index', ['tab' => 'ranking']) }}" class="{{ Request::is('admin/spk-fuzzy-saw*') ? 'active' : '' }}">
+                    <i class="bi bi-trophy-fill me-3 text-warning"></i> Hasil Perankingan SPK
+                </a>
+            </li>
+            @endif
+            @if(!auth()->user()->isKepalaPesantren())
+            <li>
+                <a href="{{ route('rekapitulasi') }}" class="{{ Request::is('rekapitulasi') ? 'active' : '' }}">
+                    <i class="bi bi-bar-chart-line-fill me-3"></i> Rekapitulasi Nilai
+                </a>
+            </li>
+            <li>
+                <a href="{{ route('admin.tahfidz-progress.rekap') }}" class="{{ Request::is('admin/tahfidz-progress/rekap*') ? 'active' : '' }}">
+                    <i class="bi bi-journal-bookmark-fill me-3"></i> Rekap Progress Hafalan
+                </a>
+            </li>
             <li>
                 <a href="/daftar" class="{{ Request::is('daftar*') ? 'active' : '' }}">
                     <i class="bi bi-people-fill me-3"></i> Data Santri Tahfidz
@@ -782,8 +828,8 @@
                 </a>
             </li>
             <li>
-                <a href="{{ route('rekapitulasi') }}" class="{{ Request::is('rekapitulasi') ? 'active' : '' }}">
-                    <i class="bi bi-bar-chart-line-fill me-3"></i> Rekapitulasi Nilai
+                <a href="{{ route('admin.wa.riwayat') }}" class="{{ Request::is('admin/whatsapp/riwayat*') ? 'active' : '' }}">
+                    <i class="bi bi-whatsapp me-3"></i> Riwayat Notif WA
                 </a>
             </li>
             
@@ -813,6 +859,7 @@
                     <i class="bi bi-chat-square-text me-3"></i> Kelola FAQ
                 </a>
             </li>
+            @endif
         </ul>
 
         <div class="mt-auto px-4 pb-4 text-center">
@@ -917,5 +964,94 @@
         updateThemeIcon(saved);
     })();
 </script>
+
+    <!-- Inisialisasi Otomatis Select Searchable Santri -->
+    <style>
+        .ts-wrapper.form-control, .ts-wrapper.form-select {
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+        }
+        .ts-control {
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            padding: 10px 14px !important;
+            font-size: 0.9rem !important;
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+        }
+        .ts-control:focus, .ts-wrapper.focus .ts-control {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+        }
+        .ts-dropdown {
+            border-radius: 10px !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+            font-size: 0.9rem !important;
+            margin-top: 4px !important;
+        }
+        .ts-dropdown .option {
+            padding: 10px 14px !important;
+        }
+        .ts-dropdown .active {
+            background-color: #eff6ff !important;
+            color: #1e40af !important;
+        }
+        [data-theme="dark"] .ts-control {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        [data-theme="dark"] .ts-dropdown {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        [data-theme="dark"] .ts-dropdown .option {
+            color: #e2e8f0 !important;
+        }
+        [data-theme="dark"] .ts-dropdown .active {
+            background-color: #334155 !important;
+            color: #ffffff !important;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.select-searchable, select[name="santri_id"]').forEach(function(el) {
+                if (!el.tomselect) {
+                    new TomSelect(el, {
+                        create: false,
+                        sortField: { field: "text", direction: "asc" },
+                        placeholder: el.getAttribute('placeholder') || '-- Ketik nama atau NIS santri --',
+                        maxOptions: 500,
+                        render: {
+                            no_results: function(data, escape) {
+                                return '<div class="no-results p-2 text-muted small">Santri tidak ditemukan</div>';
+                            }
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener('input', function(event) {
+            const input = event.target;
+            if (!(input instanceof HTMLInputElement) ||
+                input.type !== 'number' ||
+                input.min !== '1' ||
+                input.max !== '100' ||
+                input.value === '') {
+                return;
+            }
+
+            if (input.valueAsNumber > 100) {
+                input.value = '100';
+            } else if (input.valueAsNumber < 1) {
+                input.value = '1';
+            }
+        }, true);
+    </script>
 </body>
 </html>

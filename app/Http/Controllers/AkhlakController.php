@@ -387,7 +387,7 @@ class AkhlakController extends Controller
                 $fuzzyCrisp = 77.5;
             } elseif ($totalHari > 0) {
                 $predikat = 'Kurang';
-                $fuzzyCrisp = 37.5;
+                $fuzzyCrisp = 65.0;
             } else {
                 $predikat = 'Belum Ada Nilai';
                 $fuzzyCrisp = 0;

@@ -3,7 +3,7 @@
 @section('main-content')
 <style>
     :root {
-        --primary-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        --primary-gradient: #d97706;
         --glass-bg: rgba(255, 255, 255, 0.95);
         --table-border: #f1f4f9;
         --accent-color: #d97706; /* Orange for Edit */
@@ -148,6 +148,16 @@
             </div>
         </div>
 
+        @if($errors->any())
+            <div class="alert alert-danger border-0 rounded-3 mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('raport-kmi.update', $raport->id) }}" method="POST">
             @csrf
             @method('PUT')
@@ -163,7 +173,7 @@
                     <div class="row g-4">
                         <div class="col-md-4">
                             <label class="form-label-custom">Nama Lengkap Santri</label>
-                            <select name="nama_santri" required class="form-select form-control-minimal" id="kmi_santri_select">
+                            <select name="nama_santri" required class="form-select form-control-minimal select-searchable" id="kmi_santri_select">
                                 <option value="">-- Pilih Santri --</option>
                                 @foreach($santri_db_list as $s)
                                     <option value="{{ $s->nama_lengkap }}" 
@@ -255,22 +265,22 @@
                             <tr>
                                 <td class="ps-4 fw-bold text-dark">{{ $name }}</td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="{{ $val['kkm'] ?? 65 }}" class="score-input input-kkm" style="background: #fffbeb; color: #92400e;">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="{{ $val['kkm'] ?? 65 }}" min="1" max="100" class="score-input input-kkm" style="background: #fffbeb; color: #92400e;">
                                 </td>
                                 <td class="text-center border-start">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][p_a]" value="{{ $val['p_a'] ?? '' }}" class="score-input input-angka" data-target="p_h_{{ $key }}">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][p_a]" value="{{ ($val['p_a'] ?? 0) >= 1 ? $val['p_a'] : '' }}" min="1" max="100" class="score-input input-angka" data-target="p_h_{{ $key }}">
                                 </td>
                                 <td class="text-center border-end">
                                     <input type="text" name="nilai_mapel[{{ $key }}][p_h]" id="p_h_{{ $key }}" value="{{ $val['p_h'] ?? '' }}" class="form-control form-control-sm text-center input-huruf" style="width: 80px; font-size: 0.7rem;">
                                 </td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][k_a]" value="{{ $val['k_a'] ?? '' }}" class="score-input input-angka" data-target="k_h_{{ $key }}">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][k_a]" value="{{ ($val['k_a'] ?? 0) >= 1 ? $val['k_a'] : '' }}" min="1" max="100" class="score-input input-angka" data-target="k_h_{{ $key }}">
                                 </td>
                                 <td class="text-center border-end">
                                     <input type="text" name="nilai_mapel[{{ $key }}][k_h]" id="k_h_{{ $key }}" value="{{ $val['k_h'] ?? '' }}" class="form-control form-control-sm text-center input-huruf" style="width: 80px; font-size: 0.7rem;">
                                 </td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][s_a]" value="{{ $val['s_a'] ?? '' }}" class="score-input input-angka" data-target="s_h_{{ $key }}">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][s_a]" value="{{ ($val['s_a'] ?? 0) >= 1 ? $val['s_a'] : '' }}" min="1" max="100" class="score-input input-angka" data-target="s_h_{{ $key }}">
                                 </td>
                                 <td class="text-center border-end">
                                     <input type="text" name="nilai_mapel[{{ $key }}][s_h]" id="s_h_{{ $key }}" value="{{ $val['s_h'] ?? '' }}" class="form-control form-control-sm text-center input-huruf" style="width: 80px; font-size: 0.7rem;">
@@ -287,22 +297,22 @@
                             <tr>
                                 <td class="ps-4 fw-bold text-dark">{{ $name }}</td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="{{ $val['kkm'] ?? 65 }}" class="score-input input-kkm" style="background: #fffbeb; color: #92400e;">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="{{ $val['kkm'] ?? 65 }}" min="1" max="100" class="score-input input-kkm" style="background: #fffbeb; color: #92400e;">
                                 </td>
                                 <td class="text-center border-start">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][p_a]" value="{{ $val['p_a'] ?? '' }}" class="score-input input-angka" data-target="p_h_{{ $key }}">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][p_a]" value="{{ ($val['p_a'] ?? 0) >= 1 ? $val['p_a'] : '' }}" min="1" max="100" class="score-input input-angka" data-target="p_h_{{ $key }}">
                                 </td>
                                 <td class="text-center border-end">
                                     <input type="text" name="nilai_mapel[{{ $key }}][p_h]" id="p_h_{{ $key }}" value="{{ $val['p_h'] ?? '' }}" class="form-control form-control-sm text-center input-huruf" style="width: 80px; font-size: 0.7rem;">
                                 </td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][k_a]" value="{{ $val['k_a'] ?? '' }}" class="score-input input-angka" data-target="k_h_{{ $key }}">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][k_a]" value="{{ ($val['k_a'] ?? 0) >= 1 ? $val['k_a'] : '' }}" min="1" max="100" class="score-input input-angka" data-target="k_h_{{ $key }}">
                                 </td>
                                 <td class="text-center border-end">
                                     <input type="text" name="nilai_mapel[{{ $key }}][k_h]" id="k_h_{{ $key }}" value="{{ $val['k_h'] ?? '' }}" class="form-control form-control-sm text-center input-huruf" style="width: 80px; font-size: 0.7rem;">
                                 </td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][s_a]" value="{{ $val['s_a'] ?? '' }}" class="score-input input-angka" data-target="s_h_{{ $key }}">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][s_a]" value="{{ ($val['s_a'] ?? 0) >= 1 ? $val['s_a'] : '' }}" min="1" max="100" class="score-input input-angka" data-target="s_h_{{ $key }}">
                                 </td>
                                 <td class="text-center border-end">
                                     <input type="text" name="nilai_mapel[{{ $key }}][s_h]" id="s_h_{{ $key }}" value="{{ $val['s_h'] ?? '' }}" class="form-control form-control-sm text-center input-huruf" style="width: 80px; font-size: 0.7rem;">
@@ -325,8 +335,12 @@
                             <div class="section-title"><i class="bi bi-stars"></i> EKSTRAKURIKULER</div>
                         </div>
                         <div class="card-body p-4">
-                            @php $eks = $raport->ekstrakurikuler ?? []; @endphp
-                            @for($i = 0; $i < 5; $i++)
+                            @php
+                                $eks = $raport->ekstrakurikuler ?? [];
+                                $eksTerisi = collect($eks)->filter(fn($item) => !empty($item['nama']) || (isset($item['nilai']) && is_numeric($item['nilai']) && (float)$item['nilai'] > 0))->count();
+                                $jumlahSlotEkskul = max(1, $ekskul_list->count(), $eksTerisi);
+                            @endphp
+                            @for($i = 0; $i < $jumlahSlotEkskul; $i++)
                             <div class="row g-2 mb-3">
                                 <div class="col-8">
                                     <select name="ekstrakurikuler[{{ $i }}][nama]" class="form-select form-control-minimal text-sm p-2">
@@ -339,10 +353,11 @@
                                     </select>
                                 </div>
                                 <div class="col-4">
-                                    <input type="number" name="ekstrakurikuler[{{ $i }}][nilai]" value="{{ $eks[$i]['nilai'] ?? '' }}" placeholder="0" class="form-control form-control-minimal text-center p-2 fw-bold text-warning">
+                                    <input type="number" name="ekstrakurikuler[{{ $i }}][nilai]" value="{{ ($eks[$i]['nilai'] ?? 0) >= 1 ? $eks[$i]['nilai'] : '' }}" min="1" max="100" class="form-control form-control-minimal text-center p-2 fw-bold text-warning">
                                 </div>
                             </div>
                             @endfor
+                            <p class="text-muted small mt-2 italic"><i class="bi bi-info-circle me-1"></i> Menyesuaikan {{ $ekskul_list->count() }} kegiatan ekskul aktif di Master Data.</p>
                         </div>
                     </div>
                 </div>

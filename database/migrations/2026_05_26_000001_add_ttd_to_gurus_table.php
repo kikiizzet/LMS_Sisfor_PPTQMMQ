@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (!Schema::hasTable('gurus') || Schema::hasColumn('gurus', 'ttd')) {
+            return;
+        }
+
         Schema::table('gurus', function (Blueprint $table) {
             $table->longText('ttd')->nullable()->comment('Tanda Tangan Digital (Base64)');
         });
@@ -21,6 +25,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (!Schema::hasTable('gurus') || !Schema::hasColumn('gurus', 'ttd')) {
+            return;
+        }
+
         Schema::table('gurus', function (Blueprint $table) {
             $table->dropColumn('ttd');
         });

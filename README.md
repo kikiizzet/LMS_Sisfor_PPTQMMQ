@@ -1,127 +1,245 @@
-# 📚 LMS & Sistem Informasi PPTQMMQ Digital
+# LMS & Sistem Informasi Akademik PPTQMMQ
 
-Aplikasi ini adalah **Learning Management System (LMS) & Sistem Informasi Akademik** untuk Pondok Pesantren Tahfidz Al-Qur'an (PPTQ) dan Madrasah Mualimin/Mualimat Al-Quran (MMQ). Aplikasi ini dikembangkan menggunakan framework **Laravel 12**, **Tailwind CSS**, dan **Vite** serta terintegrasi dengan **Gemini AI** untuk fitur chatbot interaktif.
+Aplikasi web untuk pengelolaan informasi akademik dan kegiatan PPTQMMQ. Proyek ini menggunakan Laravel 12, PHP, MySQL/MariaDB, Blade, dan Vite.
 
----
+## Fitur utama
 
-## 🛠️ Persyaratan Sistem (Prerequisites)
+- Manajemen data guru, kelas, santri, dan mata pelajaran.
+- Input serta rekap nilai Tahfidz dan KMI.
+- Penugasan santri kepada ustadz pengampu Tahfidz.
+- Pencatatan akhlak, presensi, dan progres hafalan.
+- Perhitungan dan pemeringkatan Fuzzy-SAW.
+- Laporan, cetak PDF, dan tautan rapor publik.
+- Pengiriman informasi WhatsApp melalui Fonnte dan chatbot Gemini AI (opsional).
 
-Sebelum menjalankan aplikasi, pastikan komputer Anda sudah terinstal:
-*   **PHP >= 8.2** (disertai ekstensi PHP yang diperlukan oleh Laravel seperti `pdo_mysql`, `openssl`, `mbstring`, dll)
-*   **Composer** (Pengelola dependensi PHP)
-*   **Node.js & NPM** (Untuk mengompilasi aset CSS & JS)
-*   **MySQL atau MariaDB** (Sebagai database server, bisa menggunakan XAMPP/Laragon)
-*   **Web Browser** modern (Chrome, Edge, Firefox, dll)
+## Persyaratan
 
----
+- PHP **8.2 atau lebih baru** dan ekstensi PHP yang dibutuhkan Laravel, termasuk PDO untuk MySQL, OpenSSL, Mbstring, Fileinfo, Ctype, JSON, Tokenizer, dan XML.
+- Composer 2.
+- MySQL atau MariaDB yang berjalan.
+- Node.js **20.19+** atau **22.12+**, beserta npm (dibutuhkan Vite 7).
+- Git (opsional, jika mengambil proyek dengan `git clone`).
 
-## 🚀 Panduan Instalasi & Konfigurasi
+Di Windows, XAMPP atau Laragon dapat digunakan untuk PHP dan MySQL. Jika Composer melaporkan ekstensi PHP yang kurang, aktifkan ekstensi tersebut pada `php.ini` yang digunakan oleh terminal, lalu buka ulang terminal.
 
-Ikuti langkah-langkah di bawah ini untuk menjalankan aplikasi di komputer Anda:
+## Instalasi lokal dari awal
 
-### 1. Ekstrak File Project
-Ekstrak file `.rar` atau `.zip` project ini ke direktori web server Anda (misalnya `htdocs` jika menggunakan XAMPP, atau folder pilihan Anda jika menggunakan Laragon/PHP CLI).
+### 1. Ambil kode proyek
 
-### 2. Salin dan Konfigurasi Environment File (`.env`)
-Salin file `.env.example` dan ubah namanya menjadi `.env`.
-*   **Windows (Command Prompt / PowerShell):**
-    ```bash
-    copy .env.example .env
-    ```
-*   **Linux / macOS / Git Bash:**
-    ```bash
-    cp .env.example .env
-    ```
+Pilih salah satu cara berikut:
 
-Buka file `.env` yang baru dibuat menggunakan text editor (VS Code, Notepad, dll) dan sesuaikan konfigurasi database Anda:
-```env
+**Opsi A — menerima folder/ZIP melalui WhatsApp (tanpa Git)**
+
+1. Pengirim mengompres folder proyek menjadi ZIP dan mengirimkannya.
+2. Penerima mengunduh lalu mengekstrak ZIP ke folder kerja, misalnya `C:\Projects\LMS_Sisfor_PPTQMMQ`.
+3. Buka terminal pada folder hasil ekstrak yang berisi file `artisan` dan `composer.json`.
+
+Untuk mengurangi ukuran kiriman, folder `.git`, `vendor`, dan `node_modules` tidak perlu disertakan. Jangan kirim file `.env` karena berisi konfigurasi dan mungkin rahasia. Pastikan `composer.lock` dan `package-lock.json` tetap disertakan; dependensi akan dipasang kembali pada langkah berikutnya. Sertakan `storage/app/public` hanya jika gambar/file yang ada di dalamnya memang perlu dibagikan dan tidak memuat data pribadi yang tidak boleh dibagikan.
+
+**Opsi B — mengunduh langsung dengan Git**
+
+```bash
+git clone https://github.com/kikiizzet/LMS_Sisfor_PPTQMMQ.git
+cd LMS_Sisfor_PPTQMMQ
+```
+
+Setelah memakai salah satu opsi, lanjutkan ke langkah pembuatan database di bawah ini.
+
+### 2. Buat database
+
+Jalankan MySQL/MariaDB. Buat database kosong menggunakan phpMyAdmin atau klien SQL:
+
+```sql
+CREATE DATABASE lms_sisfor
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+```
+
+Catat nama database, nama pengguna, dan kata sandinya. Database harus kosong untuk instalasi baru.
+
+### 3. Siapkan file environment
+
+Salin `.env.example` menjadi `.env`.
+
+PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Linux/macOS/Git Bash:
+
+```bash
+cp .env.example .env
+```
+
+Buka `.env` dan sesuaikan konfigurasi berikut. Ganti kredensial database sesuai komputer masing-masing:
+
+```dotenv
+APP_NAME="LMS PPTQMMQ"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://127.0.0.1:8000
+APP_LOCALE=id
+
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=db_mmq
+DB_DATABASE=lms_sisfor
 DB_USERNAME=root
 DB_PASSWORD=
-```
-*(Sesuaikan `DB_USERNAME` dan `DB_PASSWORD` sesuai dengan kredensial MySQL lokal Anda).*
 
-### 3. Konfigurasi API Key Gemini AI (Opsional)
-Jika ingin mengaktifkan fitur chatbot AI, silakan isi API Key Gemini Anda pada file `.env` di baris berikut:
-```env
-GEMINI_API_KEYS=isi_api_key_gemini_anda_di_sini
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+MAIL_MAILER=log
 ```
-*(Anda dapat memasukkan beberapa API Key dipisahkan dengan koma `,` jika ingin menggunakan mekanisme load balancing / fallback).*
 
-### 4. Instal Dependensi Backend (PHP Composer)
-Jalankan perintah berikut di terminal/command prompt pada direktori root project untuk menginstal library PHP:
+`MAIL_MAILER=log` hanya mencatat email ke log aplikasi; konfigurasi SMTP diperlukan jika fitur email seperti reset kata sandi akan digunakan.
+
+### 4. Instal dependensi dan buat kunci aplikasi
+
+Jalankan dari folder utama proyek:
+
 ```bash
 composer install
-```
-
-### 5. Generate Application Key
-Jalankan perintah berikut untuk membuat key pengaman aplikasi Laravel Anda:
-```bash
+npm ci
 php artisan key:generate
 ```
 
-### 6. Setup Database & Import Database SQL
-1. Aktifkan MySQL di control panel server Anda (XAMPP/Laragon).
-2. Buka **phpMyAdmin** (`http://localhost/phpmyadmin`) atau tool database management lainnya.
-3. Buat database baru dengan nama **`db_mmq`**.
-4. Pilih database tersebut, masuk ke tab **Import**, lalu pilih file database **`db_mmq.sql`** (yang dilampirkan bersama file RAR ini) dan klik **Import** / **Go**.
-5. *Catatan:* Jika ingin melakukan migrasi dari awal tanpa import dump sql, atau membuat akun admin baru di database bersih, Anda bisa menjalankan:
-   ```bash
-   php artisan migrate --seed
-   ```
+Jangan membagikan file `.env` atau `APP_KEY`. Setiap instalasi harus memiliki kunci sendiri.
 
-### 7. Buat Symbolic Link untuk Storage
-Agar file/gambar yang diunggah (seperti poster donasi, foto santri, dll) dapat diakses dengan benar di web browser, jalankan perintah ini:
+### 5. Buat tabel database
+
+Pastikan koneksi MySQL pada `.env` benar, lalu jalankan:
+
 ```bash
-php artisan storage:link
+php artisan migrate
 ```
 
-### 8. Instal Dependensi Frontend & Compile Aset
-Instal pustaka JavaScript (seperti Tailwind CSS dan Alpine.js) serta jalankan compiler front-end dengan perintah berikut:
+Periksa status migrasi jika diperlukan:
+
 ```bash
-# Instal dependensi JavaScript
-npm install
+php artisan migrate:status
+```
 
-# Compile aset untuk mode development (tetap biarkan terminal ini terbuka)
-npm run dev
+Untuk instalasi pertama, jangan gunakan `migrate:fresh` pada database yang berisi data karena perintah tersebut menghapus seluruh tabel.
 
-# ATAU compile aset untuk mode produksi (sekali jalan)
+### 6. Buat akun administrator
+
+Akun admin dibuat oleh seeder khusus, bukan seeder umum. Jalankan:
+
+```bash
+php artisan db:seed --class=AdminSeeder
+```
+
+Akun awal:
+
+- Email: `admin@pesantren.com`
+- Kata sandi: `admin123`
+
+Ganti kata sandi segera setelah berhasil masuk. Seeder tidak membuat akun duplikat jika alamat email itu sudah ada.
+
+### 7. Siapkan penyimpanan file dan aset web
+
+```bash
+php artisan storage:link
 npm run build
 ```
 
----
+Tautan storage diperlukan agar gambar yang diunggah dapat ditampilkan. Build Vite menyiapkan CSS dan JavaScript untuk penggunaan lokal maupun server.
 
-## 🔑 Kredensial Login Admin Bawaan (Default Credentials)
+### 8. Jalankan aplikasi
 
-Setelah aplikasi berhasil dikonfigurasi dan dijalankan, Anda dapat masuk ke Dashboard Admin menggunakan akun default berikut:
+```bash
+php artisan serve
+```
 
-*   **URL Login:** `http://localhost:8000/login`
-*   **Email:** `admin@pesantren.com`
-*   **Password:** `admin123`
+Buka `http://127.0.0.1:8000` di browser, lalu masuk melalui `http://127.0.0.1:8000/login`.
 
-> ⚠️ **PENTING:** Demi keamanan sistem, disarankan untuk segera mengganti password default administrator ini setelah pertama kali berhasil login di panel admin.
+Untuk mengembangkan tampilan dengan Vite, jalankan `npm run dev` di terminal kedua selama aplikasi sedang dikembangkan.
 
----
+## Pengaturan awal setelah masuk
 
-## 💻 Cara Menjalankan Aplikasi
+1. Pastikan data kelas dan guru tersedia di menu master data.
+2. Tambahkan atau periksa data santri dan statusnya.
+3. Buka menu **Pengampu Tahfidz**, lalu tetapkan ustadz untuk santri aktif.
+4. Lengkapi data KMI, Tahfidz, akhlak, dan presensi sesuai kebutuhan.
+5. Periksa rekap nilai serta hasil pemeringkatan sebelum membagikan laporan.
 
-Untuk mengakses aplikasi secara lokal:
-1. Jalankan server lokal Laravel dengan perintah:
-   ```bash
-   php artisan serve
-   ```
-2. Buka browser Anda dan akses url: [http://localhost:8000](http://localhost:8000)
+Data master tidak otomatis diisi oleh `php artisan db:seed`; masukkan melalui menu aplikasi atau siapkan seeder sendiri.
 
----
+## Konfigurasi layanan opsional
 
-## 📝 Catatan Khusus untuk Pemilik Project (Sebelum Dikirim ke RAR)
+Fitur inti dapat dijalankan tanpa API eksternal. Jangan menaruh token atau API key asli di README, source code, atau repositori.
 
-Sebelum Anda mengompres folder project ini menjadi file `.rar` atau `.zip`, silakan ikuti panduan berikut agar file lebih bersih dan berukuran jauh lebih ringan:
-1. **Ekspor Database Anda:** Ekspor database dari phpMyAdmin lokal Anda ke format `.sql`, lalu simpan file tersebut di folder root project dengan nama **`db_mmq.sql`**.
-2. **Hapus Folder `vendor` dan `node_modules`:** 
-   * Folder `vendor` (dependensi Composer) dan `node_modules` (dependensi NPM/Vite) memiliki ukuran file yang sangat besar (bisa mencapai ratusan MB).
-   * Hapus kedua folder tersebut terlebih dahulu sebelum membungkusnya ke RAR. Penerima project akan dengan mudah menginstalnya kembali menggunakan perintah `composer install` dan `npm install` sesuai panduan di atas.
-3. **Pastikan File `.env` tidak ikut terkirim (Opsional):** Demi keamanan API Key Gemini Anda, sebaiknya hapus file `.env` rahasia Anda atau pastikan penerima project menggunakan `.env.example` sebagai acuan mereka.
+### Gemini AI
+
+Untuk mengaktifkan chatbot, buat API key Gemini melalui layanan resmi Google dan isi pada `.env`:
+
+```dotenv
+GEMINI_API_KEYS=API_KEY_ANDA
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_CACHE_TTL=3600
+```
+
+Beberapa key dapat dipisahkan dengan koma. Batasi akses key dan jangan pernah mengunggahnya ke Git.
+
+### WhatsApp melalui Fonnte
+
+Untuk pengiriman pesan WhatsApp, isi token Fonnte pada `.env`:
+
+```dotenv
+FONNTE_TOKEN=TOKEN_FONNTE_ANDA
+```
+
+Pastikan nomor WhatsApp orang tua/wali pada data santri benar. Jadwal pengiriman mingguan dan semester didefinisikan di `routes/console.php`. Untuk menjalankan scheduler saat pengembangan:
+
+```bash
+php artisan schedule:work
+```
+
+Di server produksi, jalankan scheduler Laravel melalui cron setiap menit dan sesuaikan zona waktu server. Pengiriman WhatsApp bergantung pada token, koneksi internet, dan layanan Fonnte.
+
+## Pengujian
+
+Jalankan tes proyek dengan:
+
+```bash
+php artisan test
+```
+
+Tes menggunakan SQLite in-memory sesuai konfigurasi `phpunit.xml`, sehingga tidak menggunakan database aplikasi lokal.
+
+## Pembaruan aplikasi
+
+Setelah mengambil pembaruan kode:
+
+```bash
+composer install
+npm ci
+php artisan migrate
+npm run build
+php artisan optimize:clear
+```
+
+Cadangkan database dan file unggahan sebelum memperbarui aplikasi yang berisi data penting.
+
+## Catatan keamanan sebelum digunakan oleh banyak pengguna
+
+- **Jangan langsung membuka aplikasi ini ke internet tanpa meninjau autentikasi dan hak akses.** Pendaftaran publik saat ini tersedia, dan migrasi role menetapkan role default `admin`. Nonaktifkan pendaftaran publik atau ubah alur pemberian role agar pengguna baru tidak otomatis menjadi administrator sebelum server dipublikasikan.
+- Ganti kata sandi admin bawaan, gunakan HTTPS, dan jangan aktifkan `APP_DEBUG` pada produksi.
+- Pada server produksi, atur `APP_ENV=production`, `APP_DEBUG=false`, serta `APP_URL` ke domain HTTPS yang benar. Simpan `.env` di server dan jangan pernah ikut mengirimkannya.
+- Batasi akses database dan API key hanya kepada pihak yang memerlukan. Buat backup database dan direktori `storage/app/public` secara berkala.
+- Jangan menjalankan `php artisan migrate:fresh` pada server yang menyimpan data.
+
+## Pemecahan masalah singkat
+
+- **Database connection refused:** pastikan MySQL aktif, lalu periksa `DB_HOST`, `DB_PORT`, dan kredensial di `.env`.
+- **Unknown database:** buat database dengan nama yang sama dengan `DB_DATABASE`.
+- **Could not find driver:** aktifkan ekstensi PHP PDO yang sesuai (umumnya `pdo_mysql`) pada `php.ini`.
+- **Vite manifest not found:** jalankan `npm ci` lalu `npm run build`.
+- **Gambar tidak tampil:** jalankan `php artisan storage:link` dan pastikan folder `storage` dapat ditulis oleh PHP.
+- **Perubahan `.env` tidak terbaca:** jalankan `php artisan optimize:clear`, lalu mulai ulang server.
+
+Untuk diagnosis lebih lanjut, periksa `storage/logs/laravel.log` dan jangan kirimkan `.env`, kata sandi, token, maupun API key ke publik.

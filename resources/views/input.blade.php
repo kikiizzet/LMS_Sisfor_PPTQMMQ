@@ -19,7 +19,7 @@
     }
 
     .content-wrapper {
-        background: radial-gradient(circle at top right, #f8faff, #ffffff);
+        background: #f8fafc;
         min-height: 100vh;
         width: 100%;
     }
@@ -118,6 +118,10 @@
         border-radius: 8px; 
         transition: all 0.2s ease;
         font-weight: 800;
+        width: 48px !important;
+        min-width: 48px;
+        height: 34px;
+        box-sizing: border-box;
     }
 
     .score-input:focus {
@@ -238,13 +242,17 @@
                 </h2>
                 <p class="text-muted mb-0 small opacity-75">Sistem Laporan Capaian Progres Santri MMQ</p>
             </div>
-            <div class="col-md-5 d-flex justify-content-md-end justify-content-center">
-                <div class="status-pill">
-                    <div class="dot-pulse"></div>
-                    <span>SESI INPUT AKTIF</span>
-                </div>
+           
+
+        @if($errors->any())
+            <div class="alert alert-danger border-0 rounded-3 mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
-        </div>
+        @endif
 
        <div class="row mb-5">
     <div class="col-12">
@@ -261,9 +269,10 @@
                     @forelse ($musyrif_list as $musyrif)
                         <div class="musyrif-chip {{ $loop->first ? 'active' : '' }}" 
                              id="item-{{ $musyrif->id }}" 
-                             onclick="pilihMusyrif('{{ $musyrif->nama }}', this)"
+                             onclick="pilihMusyrif(this)"
                              data-id="{{ $musyrif->id }}">
                             <span class="btn-nama text-dark small"><i class="fas fa-user-tie me-1 text-muted"></i>{{ $musyrif->nama }}</span>
+                            <span class="badge bg-light text-muted">{{ count($santriByMusyrif->get($musyrif->id, [])) }} santri</span>
                         </div>
                     @empty
                         <div id="no-data" class="ps-2 text-muted small">Belum ada daftar guru aktif. Silakan tambahkan di menu Data Guru.</div>
@@ -275,6 +284,7 @@
 </div>
         <form action="/simpan-nilai" method="POST">
             @csrf
+            <div id="hiddenSantriRows"></div>
             <div class="card card-main overflow-hidden">
                 <div class="table-responsive">
                     <table class="table table-premium align-middle mb-0">
@@ -290,48 +300,39 @@
                                 <th class="pe-3">Catatan</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @for ($i = 0; $i < 5; $i++)
+                        <tbody id="santriRows"></tbody>
+                        <template id="santriRowTemplate">
                             <tr class="santri-row">
                                 <td class="ps-3 text-center">
-                                    <span class="text-muted fw-bold" style="font-size: 0.7rem;">#{{ $i + 1 }}</span>
+                                    <span class="row-number text-muted fw-bold" style="font-size: 0.7rem;"></span>
                                 </td>
                                 <td>
                                     <div class="d-flex flex-column justify-content-center">
-                                        <div class="search-container position-relative mb-1">
-                                            <select name="santri[{{$i}}][nama_santri]" 
-                                                class="form-select query-select ps-3" 
-                                                onchange="autoFillSantriData(this)"
-                                                style="font-size: 0.85rem; border-radius: 8px; background-color: var(--input-bg); color: var(--text-main); width: 100%;">
-                                                <option value="">-- Pilih Santri --</option>
-                                                @foreach($santri_db_list as $santri_db)
-                                                    <option value="{{ $santri_db->nama_lengkap }}">
-                                                        {{ $santri_db->nama_lengkap }} (Kelas: {{ $santri_db->kelas->nama_kelas ?? '-' }})
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
+                                        <input type="hidden" name="santri[__INDEX__][santri_id]" class="input-santri-id">
+                                        <div class="fw-semibold" style="font-size: 0.85rem;" data-santri-name></div>
+                                        <small class="text-muted mb-1" data-santri-class></small>
                                         <div class="d-flex align-items-center ps-1">
                                             <i class="bi bi-person-fill me-1" style="font-size: 0.7rem; color: var(--accent-blue);"></i>
-                                            <input type="text" name="santri[{{$i}}][musyrif]" 
-                                                class="input-musyrif-field border-0 p-0 fw-bold musyrif-text-fix" 
-                                                value="{{ Auth::user()->name }}" 
+                                            <input type="hidden" name="santri[__INDEX__][guru_id]" class="input-guru-id">
+                                            <input type="text"
+                                                class="input-musyrif-field border-0 p-0 fw-bold musyrif-text-fix"
+                                                value=""
                                                 readonly 
                                                 style="background: transparent; outline: none; width: 100%; font-size: 0.7rem;">
                                         </div>
                                     </div>
                                 </td>
                                 <td>
-                                    <input type="number" name="santri[{{$i}}][adab]" class="form-control score-input px-1" placeholder="0" min="0" max="100" style="font-size: 0.9rem;">
+                                    <input type="number" name="santri[__INDEX__][adab]" class="form-control score-input score-nilai px-1" min="1" max="100" style="font-size: 0.9rem;">
                                 </td>
                                 <td>
-                                    <input type="number" name="santri[{{$i}}][kelancaran]" class="form-control score-input px-1" placeholder="0" min="0" max="100" style="font-size: 0.9rem;">
+                                    <input type="number" name="santri[__INDEX__][kelancaran]" class="form-control score-input score-nilai px-1" min="1" max="100" style="font-size: 0.9rem;">
                                 </td>
                                 <td>
-                                    <input type="number" name="santri[{{$i}}][tajwid]" class="form-control score-input px-1" placeholder="0" min="0" max="100" style="font-size: 0.9rem;">
+                                    <input type="number" name="santri[__INDEX__][tajwid]" class="form-control score-input score-nilai px-1" min="1" max="100" style="font-size: 0.9rem;">
                                 </td>
                                 <td>
-                                    <input type="number" name="santri[{{$i}}][fashahah]" class="form-control score-input px-1" placeholder="0" min="0" max="100" style="font-size: 0.9rem;">
+                                    <input type="number" name="santri[__INDEX__][fashahah]" class="form-control score-input score-nilai px-1" min="1" max="100" style="font-size: 0.9rem;">
                                 </td>
                                 <td class="text-center d-none d-sm-table-cell">
                                     <div class="rating-box d-flex flex-column align-items-center">
@@ -340,13 +341,12 @@
                                     </div>
                                 </td>
                                 <td class="pe-3">
-                                    <input type="text" name="santri[{{$i}}][catatan]" 
+                                    <input type="text" name="santri[__INDEX__][catatan]"
                                         class="form-control form-control-sm border-0 bg-light px-3" 
                                         placeholder="Ketik catatan di sini..." style="font-size: 0.75rem; border-radius: 8px;">
                                 </td>
                             </tr>
-                            @endfor
-                        </tbody>
+                        </template>
                     </table>
                 </div>
 
@@ -380,158 +380,229 @@
 </datalist>
 
 <script>
-    // CSRF Token untuk AJAX
-    const csrfToken = '{{ csrf_token() }}';
+    const santriByMusyrif = @json($santriByMusyrif);
+    const oldSantriRows = @json(old('santri', []));
+    const rowTemplate = document.getElementById('santriRowTemplate');
+    const santriDrafts = {};
 
-    // 1. Fungsi Pilih Nama
-    function pilihMusyrif(nama, element) {
-        // Isi semua input di tabel
-        document.querySelectorAll('.input-musyrif-field').forEach(input => {
-            input.value = nama;
-        });
-
-        // Beri tanda aktif pada chip yang dipilih
-        document.querySelectorAll('.musyrif-chip').forEach(chip => chip.classList.remove('active'));
-        element.closest('.musyrif-chip').classList.add('active');
+    function getRowIndex(teacherId, rowIndex) {
+        let offset = 0;
+        for (const [id, students] of Object.entries(santriByMusyrif)) {
+            if (String(id) === String(teacherId)) return offset + rowIndex;
+            offset += students.length;
+        }
+        return rowIndex;
     }
 
-    // 2. AUTO-CALCULATION & LIVE PREVIEW (Fitur Baru)
-    document.addEventListener('DOMContentLoaded', function() {
-        const rows = document.querySelectorAll('.santri-row');
-        
-        rows.forEach(row => {
-            const inputs = row.querySelectorAll('.score-input');
-            const avgDisplay = row.querySelector('.average-score');
-            const badgeDisplay = row.querySelector('.predicate-badge');
-            
-            function calculate() {
-                let sum = 0;
-                let filled = 0;
-                
-                inputs.forEach(input => {
-                    let val = parseFloat(input.value);
-                    if (!isNaN(val)) {
-                        sum += val;
-                        filled++;
-                    }
-                });
-                
-                // Hitung rata-rata (Dibagi 4 Mapel)
-                let avg = sum / 4;
-                
-                if (filled > 0) {
-                    avgDisplay.innerText = avg.toFixed(1);
-                    
-                    // Reset Class
-                    badgeDisplay.className = "badge border rounded-pill predicate-badge";
-                    
-                    // Tentukan Predikat
-                    if (avg >= 90) {
-                        badgeDisplay.innerText = "Mumtaz";
-                        badgeDisplay.className = "badge rounded-pill predicate-badge badge-mumtaz";
-                    } else if (avg >= 80) {
-                        badgeDisplay.innerText = "Jayyid Jiddan";
-                        badgeDisplay.className = "badge rounded-pill predicate-badge badge-jayyid-jiddan";
-                    } else if (avg >= 70) {
-                        badgeDisplay.innerText = "Jayyid";
-                        badgeDisplay.className = "badge rounded-pill predicate-badge badge-jayyid";
-                    } else if (avg >= 60) {
-                        badgeDisplay.innerText = "Maqbul";
-                        badgeDisplay.className = "badge rounded-pill predicate-badge badge-maqbul";
-                    } else {
-                        badgeDisplay.innerText = "Dhaif";
-                        badgeDisplay.className = "badge rounded-pill predicate-badge badge-dhaif";
-                    }
-                } else {
-                    avgDisplay.innerText = "-";
-                    badgeDisplay.innerText = "Menunggu";
-                    badgeDisplay.className = "badge bg-light text-muted border rounded-pill predicate-badge";
-                }
+    function saveCurrentDraft() {
+        const activeChip = document.querySelector('.musyrif-chip.active');
+        const rows = Array.from(document.querySelectorAll('.santri-row'));
+        if (!activeChip || rows.length === 0) return;
+
+        const teacherId = activeChip.dataset.id;
+        santriDrafts[teacherId] = rows.map(row => ({
+            studentId: row.querySelector('.input-santri-id').value,
+            scores: Array.from(row.querySelectorAll('.score-nilai')).map(input => input.value),
+            note: row.querySelector('input[name*="[catatan]"]').value,
+        }));
+    }
+
+    function restoreOldDrafts() {
+        Object.entries(oldSantriRows).forEach(([globalIndex, data]) => {
+            if (!data || typeof data !== 'object') return;
+
+            const teacherId = String(data.guru_id || '');
+            const students = santriByMusyrif[teacherId] || [];
+            if (!data.santri_id || students.length === 0) return;
+
+            const rowIndex = Number(globalIndex) - getRowIndex(teacherId, 0);
+            if (rowIndex < 0 || rowIndex >= students.length) return;
+            if (String(students[rowIndex].id) !== String(data.santri_id)) return;
+
+            if (!santriDrafts[teacherId]) {
+                santriDrafts[teacherId] = Array.from({ length: students.length }, () => ({
+                    studentId: '',
+                    scores: ['', '', '', ''],
+                    note: '',
+                }));
             }
-            
-            inputs.forEach(input => {
-                input.addEventListener('input', calculate);
+            santriDrafts[teacherId][rowIndex] = {
+                studentId: String(students[rowIndex].id),
+                scores: [data.adab || '', data.kelancaran || '', data.tajwid || '', data.fashahah || ''],
+                note: data.catatan || '',
+            };
+        });
+    }
+
+    function syncHiddenDraftInputs(activeTeacherId) {
+        const container = document.getElementById('hiddenSantriRows');
+        container.innerHTML = '';
+
+        Object.entries(santriDrafts).forEach(([teacherId, rows]) => {
+            if (String(teacherId) === String(activeTeacherId)) return;
+
+            rows.forEach((draft, rowIndex) => {
+                if (!draft.studentId) return;
+
+                const index = getRowIndex(teacherId, rowIndex);
+                const values = {
+                    santri_id: draft.studentId,
+                    guru_id: teacherId,
+                    adab: draft.scores[0],
+                    kelancaran: draft.scores[1],
+                    tajwid: draft.scores[2],
+                    fashahah: draft.scores[3],
+                    catatan: draft.note,
+                };
+                Object.entries(values).forEach(([field, value]) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = `santri[${index}][${field}]`;
+                    input.value = value;
+                    container.appendChild(input);
+                });
             });
         });
-    });
+    }
 
-    // 3. AUTO-FILL MUSYRIF & SKOR TERAKHIR
-    function autoFillSantriData(inputElement) {
-        const val = inputElement.value;
-        const list = document.getElementById('santriList');
-        const options = list.options;
-        
-        let found = false;
-        for (let i = 0; i < options.length; i++) {
-            if (options[i].value === val) {
-                found = true;
-                const musyrifName = options[i].getAttribute('data-musyrif');
-                
-                // Cari input musyrif di baris yang sama
-                const container = inputElement.closest('td'); 
-                const musyrifInput = container.querySelector('.input-musyrif-field');
-                
-                if (musyrifInput && musyrifName) {
-                    musyrifInput.value = musyrifName;
-                    
-                    // Flash effect to show it updated
-                    musyrifInput.style.transition = "color 0.3s";
-                    musyrifInput.style.color = "#28a745"; // Green
-                    setTimeout(() => {
-                        musyrifInput.style.color = ""; // Revert
-                    }, 1000);
-                }
+    function pilihMusyrif(element) {
+        saveCurrentDraft();
+        document.querySelectorAll('.musyrif-chip').forEach(chip => chip.classList.remove('active'));
+        element.classList.add('active');
 
-                // Fill Scores & Note
-                const adab = options[i].getAttribute('data-adab');
-                const lancar = options[i].getAttribute('data-kelancaran');
-                const tajwid = options[i].getAttribute('data-tajwid');
-                const fashahah = options[i].getAttribute('data-fashahah');
-                const catatan = options[i].getAttribute('data-catatan');
+        const teacherId = element.dataset.id;
+        const teacherName = element.querySelector('.btn-nama').textContent.trim();
+        const students = santriByMusyrif[teacherId] || [];
+        const tbody = document.getElementById('santriRows');
+        tbody.innerHTML = '';
 
-                const row = inputElement.closest('tr');
-                if (row) {
-                    const inputs = row.querySelectorAll('.score-input');
-                    // inputs order: adab, kelancaran, tajwid, fashahah
-                    if (inputs[0]) { inputs[0].value = adab; inputs[0].dispatchEvent(new Event('input')); }
-                    if (inputs[1]) { inputs[1].value = lancar; inputs[1].dispatchEvent(new Event('input')); }
-                    if (inputs[2]) { inputs[2].value = tajwid; inputs[2].dispatchEvent(new Event('input')); }
-                    if (inputs[3]) { inputs[3].value = fashahah; inputs[3].dispatchEvent(new Event('input')); }
-                    
-                    // Catatan (last input typically)
-                    const noteInput = row.querySelector('input[name*="[catatan]"]');
-                    if (noteInput) noteInput.value = catatan || '';
-                }
+        students.forEach((student, index) => {
+            const row = rowTemplate.content.firstElementChild.cloneNode(true);
+            row.querySelector('.row-number').textContent = `#${index + 1}`;
+            row.querySelectorAll('[name]').forEach(input => {
+                input.name = input.name.replace(/__INDEX__/g, getRowIndex(teacherId, index));
+            });
+            row.querySelector('.input-guru-id').value = teacherId;
+            row.querySelector('.input-musyrif-field').value = teacherName;
+            row.dataset.studentId = student.id;
+            row.querySelector('[data-santri-name]').textContent = student.name;
+            row.querySelector('[data-santri-class]').textContent = `Kelas: ${student.class}`;
 
-                break;
+            const previousRecord = Array.from(document.querySelectorAll('#santriList option'))
+                .find(option => option.value === student.name);
+            if (previousRecord) {
+                row.querySelectorAll('.score-nilai').forEach((input, scoreIndex) => {
+                    input.value = previousRecord.dataset[['adab', 'kelancaran', 'tajwid', 'fashahah'][scoreIndex]] || '';
+                });
+                row.querySelector('input[name*="[catatan]"]').value = previousRecord.dataset.catatan || '';
             }
+
+            const draft = santriDrafts[teacherId] && santriDrafts[teacherId][index];
+            if (draft) {
+                row.querySelectorAll('.score-nilai').forEach((input, scoreIndex) => {
+                    input.value = draft.scores[scoreIndex] || '';
+                });
+                row.querySelector('input[name*="[catatan]"]').value = draft.note || '';
+            }
+
+            tbody.appendChild(row);
+            updateRowSubmission(row);
+            hitungRataRata(row);
+        });
+
+        syncHiddenDraftInputs(teacherId);
+    }
+
+    function updateRowSubmission(row) {
+        const scores = Array.from(row.querySelectorAll('.score-nilai'));
+        const hasScores = scores.some(input => input.value !== '');
+        row.querySelector('.input-santri-id').value = hasScores ? row.dataset.studentId : '';
+        scores.forEach(input => {
+            input.required = hasScores;
+        });
+    }
+
+    function hitungRataRata(row) {
+        const scores = Array.from(row.querySelectorAll('.score-nilai'));
+        const values = scores.map(input => parseFloat(input.value)).filter(value => !Number.isNaN(value));
+        const average = row.querySelector('.average-score');
+        const predicate = row.querySelector('.predicate-badge');
+
+        if (values.length === 0) {
+            average.textContent = '-';
+            predicate.textContent = 'Menunggu';
+            predicate.className = 'badge bg-light text-muted border rounded-pill predicate-badge';
+            return;
         }
 
-        if (!found) {
-            // Reset fields for new/empty selection
-            const row = inputElement.closest('tr');
-            if (row) {
-                const inputs = row.querySelectorAll('.score-input');
-                inputs.forEach(input => {
-                    input.value = '';
-                    input.dispatchEvent(new Event('input'));
-                });
-                const noteInput = row.querySelector('input[name*="[catatan]"]');
-                if (noteInput) noteInput.value = '';
-                
-                // Set musyrif to active chip or fallback to default
-                const activeMusyrifChip = document.querySelector('.musyrif-chip.active .btn-nama');
-                const container = inputElement.closest('td');
-                const musyrifInput = container.querySelector('.input-musyrif-field');
-                if (musyrifInput) {
-                    if (activeMusyrifChip) {
-                        musyrifInput.value = activeMusyrifChip.textContent.trim();
-                    } else {
-                        musyrifInput.value = "{{ Auth::user()->name }}";
-                    }
-                }
-            }
+        const score = values.reduce((sum, value) => sum + value, 0) / 4;
+        average.textContent = score.toFixed(1);
+        if (score >= 90) {
+            predicate.textContent = 'Mumtaz';
+            predicate.className = 'badge rounded-pill predicate-badge badge-mumtaz';
+        } else if (score >= 80) {
+            predicate.textContent = 'Jayyid Jiddan';
+            predicate.className = 'badge rounded-pill predicate-badge badge-jayyid-jiddan';
+        } else if (score >= 70) {
+            predicate.textContent = 'Jayyid';
+            predicate.className = 'badge rounded-pill predicate-badge badge-jayyid';
+        } else if (score >= 60) {
+            predicate.textContent = 'Maqbul';
+            predicate.className = 'badge rounded-pill predicate-badge badge-maqbul';
+        } else {
+            predicate.textContent = 'Dhaif';
+            predicate.className = 'badge rounded-pill predicate-badge badge-dhaif';
         }
     }
+
+    document.addEventListener('input', function(event) {
+        if (event.target.classList.contains('score-nilai')) {
+            const row = event.target.closest('.santri-row');
+            updateRowSubmission(row);
+            hitungRataRata(row);
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        restoreOldDrafts();
+        const firstTeacher = document.querySelector('.musyrif-chip');
+        if (firstTeacher) {
+            pilihMusyrif(firstTeacher);
+        }
+
+        const form = document.querySelector('form[action="/simpan-nilai"]');
+        form.addEventListener('reset', function() {
+            const activeChip = document.querySelector('.musyrif-chip.active');
+            setTimeout(function() {
+                Object.keys(santriDrafts).forEach(teacherId => delete santriDrafts[teacherId]);
+                if (activeChip) pilihMusyrif(activeChip);
+            }, 0);
+        });
+
+        form.addEventListener('submit', function(event) {
+            saveCurrentDraft();
+
+            for (const [teacherId, rows] of Object.entries(santriDrafts)) {
+                for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+                    const draft = rows[rowIndex];
+                    if (!draft.studentId) continue;
+
+                    const invalidScoreIndex = draft.scores.findIndex(value => {
+                        const score = Number(value);
+                        return value === '' || !Number.isFinite(score) || score < 1 || score > 100;
+                    });
+                    if (invalidScoreIndex === -1) continue;
+
+                    event.preventDefault();
+                    const chip = document.querySelector(`.musyrif-chip[data-id="${teacherId}"]`);
+                    pilihMusyrif(chip);
+                    const scoreField = document.querySelectorAll('.score-nilai')[invalidScoreIndex];
+                    scoreField.focus();
+                    scoreField.reportValidity();
+                    return;
+                }
+            }
+        });
+    });
 </script>
 @endsection

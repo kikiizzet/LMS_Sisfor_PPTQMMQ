@@ -20,8 +20,14 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'role',
         'password',
     ];
+
+    public function isKepalaPesantren(): bool
+    {
+        return ($this->role ?? 'admin') === 'kepala_pesantren';
+    }
 
     /**
      * The attributes that should be hidden for serialization.

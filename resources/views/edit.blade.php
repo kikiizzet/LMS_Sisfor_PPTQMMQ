@@ -9,6 +9,15 @@
                     <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-pencil-square me-2"></i>Edit Nilai Santri</h5>
                 </div>
                 <div class="card-body p-4">
+                    @if($errors->any())
+                        <div class="alert alert-danger" role="alert">
+                            <ul class="mb-0 ps-3">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
                     <form action="/update-santri/{{ $santri->id }}" method="POST">
                         @csrf
                         @method('PUT')
@@ -32,19 +41,19 @@
                             
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold">Adab</label>
-                                <input type="number" name="adab" class="form-control" value="{{ $santri->adab }}" min="0" max="100">
+                                <input type="number" name="adab" class="form-control" value="{{ $santri->adab }}" min="1" max="100">
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold">Kelancaran</label>
-                                <input type="number" name="kelancaran" class="form-control" value="{{ $santri->kelancaran }}" min="0" max="100">
+                                <input type="number" name="kelancaran" class="form-control" value="{{ $santri->kelancaran }}" min="1" max="100">
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold">Tajwid</label>
-                                <input type="number" name="tajwid" class="form-control" value="{{ $santri->tajwid }}" min="0" max="100">
+                                <input type="number" name="tajwid" class="form-control" value="{{ $santri->tajwid }}" min="1" max="100">
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold">Fashahah</label>
-                                <input type="number" name="fashahah" class="form-control" value="{{ $santri->fashahah }}" min="0" max="100">
+                                <input type="number" name="fashahah" class="form-control" value="{{ $santri->fashahah }}" min="1" max="100">
                             </div>
                             
                             <div class="col-12 text-end mt-4">

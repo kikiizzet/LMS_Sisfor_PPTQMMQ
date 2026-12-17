@@ -3,11 +3,11 @@
 @section('main-content')
 <style>
     :root {
-        --primary-gradient: linear-gradient(135deg, #0061ff 0%, #60efff 100%);
+        --primary-color: #2563eb;
     }
 
     .content-wrapper {
-        background: radial-gradient(circle at top right, #f8faff, #ffffff);
+        background: #f8fafc;
         min-height: 100vh;
         width: 100%;
     }
@@ -87,9 +87,14 @@
                 <h1><i class="bi bi-person-lines-fill me-2"></i>Data Santri</h1>
                 <p>Master Data · Kelola informasi santri terdaftar</p>
             </div>
-            <a href="{{ route('admin.santri.create') }}" class="btn btn-primary" style="border-radius: 12px; font-weight: 600; padding: 10px 20px;">
-                <i class="bi bi-plus-lg me-2"></i>Tambah Santri
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('admin.santri.assignments') }}" class="btn btn-outline-primary" style="border-radius: 12px; font-weight: 600; padding: 10px 20px;">
+                    <i class="bi bi-person-check me-2"></i>Atur Pengampu Tahfidz
+                </a>
+                <a href="{{ route('admin.santri.create') }}" class="btn btn-primary" style="border-radius: 12px; font-weight: 600; padding: 10px 20px;">
+                    <i class="bi bi-plus-lg me-2"></i>Tambah Santri
+                </a>
+            </div>
         </div>
 
         @if($errors->any())
@@ -192,8 +197,8 @@
                     </table>
                 </div>
                 
-                <div class="mt-4">
-                    {{ $santris->links() }}
+                <div class="mt-4 d-flex justify-content-center">
+                    {{ $santris->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         </div>

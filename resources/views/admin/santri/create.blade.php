@@ -2,7 +2,7 @@
 
 @section('main-content')
 <style>
-    .content-wrapper { background: radial-gradient(circle at top right, #f8faff, #ffffff); min-height: 100vh; width: 100%; }
+    .content-wrapper { background: #f8fafc; min-height: 100vh; width: 100%; }
     .card-main { border: none; border-radius: 24px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05); }
     .form-control-minimal { border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 18px; font-size: 0.95rem; }
     .form-control-minimal:focus { border-color: #0061ff; box-shadow: 0 0 0 4px rgba(0, 97, 255, 0.1); }
@@ -47,6 +47,10 @@
                             <label class="form-label-custom">NISN</label>
                             <input type="text" name="nisn" class="form-control form-control-minimal" value="{{ old('nisn') }}">
                         </div>
+                        <div class="col-md-3">
+                            <label class="form-label-custom">No WA Orang Tua / Wali</label>
+                            <input type="text" name="no_wa_ortu" class="form-control form-control-minimal" value="{{ old('no_wa_ortu') }}" placeholder="Contoh: 08123456789">
+                        </div>
                         
                         <div class="col-md-4">
                             <label class="form-label-custom">Kelas Tujuan</label>
@@ -54,6 +58,15 @@
                                 <option value="">-- Pilih Kelas --</option>
                                 @foreach($kelasList as $k)
                                     <option value="{{ $k->id }}" {{ old('kelas_id') == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-custom">Ustadz Pengampu Tahfidz</label>
+                            <select name="guru_id" class="form-select form-control-minimal">
+                                <option value="">-- Belum ditentukan --</option>
+                                @foreach($guruList as $guru)
+                                    <option value="{{ $guru->id }}" {{ old('guru_id') == $guru->id ? 'selected' : '' }}>{{ $guru->nama }}</option>
                                 @endforeach
                             </select>
                         </div>

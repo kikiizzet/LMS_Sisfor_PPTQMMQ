@@ -27,8 +27,8 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: radial-gradient(circle at top right, #047857, #064e3b, #022c22);
-            background-image: radial-gradient(circle at top right, rgba(4, 120, 87, 0.8), rgba(6, 78, 59, 0.95), rgba(2, 44, 34, 0.98)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M0 0h80v80H0z'/%3E%3Cpath d='M40 0l40 40-40 40L0 40z'/%3E%3C/g%3E%3C/svg%3E");
+            background: #064e3b;
+            background-image: #064e3b, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M0 0h80v80H0z'/%3E%3Cpath d='M40 0l40 40-40 40L0 40z'/%3E%3C/g%3E%3C/svg%3E");
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -67,7 +67,7 @@
         }
 
         .btn-login {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            background: #16a34a;
             border: none;
             border-radius: 12px;
             padding: 14px;

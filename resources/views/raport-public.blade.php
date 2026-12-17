@@ -152,7 +152,7 @@
 
         /* Average card */
         .avg-card {
-            background: linear-gradient(135deg, #0ea5e9, #0284c7);
+            background: #2563eb;
             border-radius: 10px;
             padding: 10px;
             text-align: center;

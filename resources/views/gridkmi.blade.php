@@ -115,13 +115,13 @@
                                 <div class="text-muted small" style="font-size: 0.7rem;">NI: {{ $raport->no_induk }} | {{ $raport->kelas }}</div>
                             </td>
                             <td class="text-center">
-                                <input type="number" class="score-cell ajax-input" data-type="p_a" value="{{ $raport->nilai_mapel['nahwu']['p_a'] ?? 0 }}">
+                                <input type="number" min="1" max="100" class="score-cell ajax-input" data-type="p_a" value="{{ ($raport->nilai_mapel['nahwu']['p_a'] ?? 0) >= 1 ? $raport->nilai_mapel['nahwu']['p_a'] : '' }}">
                             </td>
                             <td class="text-center">
-                                <input type="number" class="score-cell ajax-input" data-type="k_a" value="{{ $raport->nilai_mapel['nahwu']['k_a'] ?? 0 }}">
+                                <input type="number" min="1" max="100" class="score-cell ajax-input" data-type="k_a" value="{{ ($raport->nilai_mapel['nahwu']['k_a'] ?? 0) >= 1 ? $raport->nilai_mapel['nahwu']['k_a'] : '' }}">
                             </td>
                             <td class="text-center">
-                                <input type="number" class="score-cell ajax-input" data-type="s_a" value="{{ $raport->nilai_mapel['nahwu']['s_a'] ?? 0 }}">
+                                <input type="number" min="1" max="100" class="score-cell ajax-input" data-type="s_a" value="{{ ($raport->nilai_mapel['nahwu']['s_a'] ?? 0) >= 1 ? $raport->nilai_mapel['nahwu']['s_a'] : '' }}">
                             </td>
                             <td class="text-center">
                                 <span class="saving-indicator"><i class="bi bi-clock"></i> Saving...</span>
@@ -325,13 +325,13 @@
             let record = raportData.find(r => r.id == id);
             
             if (record && record.nilai_mapel && record.nilai_mapel[selectedMapel]) {
-                row.querySelector('[data-type="p_a"]').value = record.nilai_mapel[selectedMapel].p_a || 0;
-                row.querySelector('[data-type="k_a"]').value = record.nilai_mapel[selectedMapel].k_a || 0;
-                row.querySelector('[data-type="s_a"]').value = record.nilai_mapel[selectedMapel].s_a || 0;
+                row.querySelector('[data-type="p_a"]').value = record.nilai_mapel[selectedMapel].p_a || '';
+                row.querySelector('[data-type="k_a"]').value = record.nilai_mapel[selectedMapel].k_a || '';
+                row.querySelector('[data-type="s_a"]').value = record.nilai_mapel[selectedMapel].s_a || '';
             } else {
-                row.querySelector('[data-type="p_a"]').value = 0;
-                row.querySelector('[data-type="k_a"]').value = 0;
-                row.querySelector('[data-type="s_a"]').value = 0;
+                row.querySelector('[data-type="p_a"]').value = '';
+                row.querySelector('[data-type="k_a"]').value = '';
+                row.querySelector('[data-type="s_a"]').value = '';
             }
         });
     });
@@ -405,7 +405,10 @@
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
             body: JSON.stringify(data)
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error('Nilai ekstrakurikuler harus berada di antara 1 dan 100.');
+            return response.json();
+        })
         .then(res => {
             if (res.success) {
                 // Update Local Data with fresh data from server
@@ -416,6 +419,9 @@
                 bootstrap.Modal.getInstance(document.getElementById('detailSantriModal')).hide();
                 Swal.fire({ icon: 'success', title: 'Berhasil', text: 'Data pelengkap diperbarui!', timer: 1500, showConfirmButton: false });
             }
+        })
+        .catch(error => {
+            Swal.fire({ icon: 'error', title: 'Data tidak valid', text: error.message });
         })
         .finally(() => {
             btn.disabled = false;
@@ -431,6 +437,11 @@
     });
 
     function saveValue(input) {
+        if (input.value !== '' && !input.checkValidity()) {
+            input.reportValidity();
+            return;
+        }
+
         let row = input.closest('tr');
         let id = row.dataset.id;
         let mapel = document.getElementById('mapelSelector').value;
@@ -448,7 +459,10 @@
             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrfToken },
             body: JSON.stringify({ id, mapel, type, value })
         })
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error('Nilai harus berada di antara 1 dan 100.');
+            return response.json();
+        })
         .then(data => {
             saving.style.display = 'none';
             if (data.success) {
@@ -465,7 +479,7 @@
         })
         .catch(error => {
             saving.style.display = 'none';
-            alert('Gagal menyimpan nilai.');
+            alert(error.message || 'Gagal menyimpan nilai.');
         });
     }
 

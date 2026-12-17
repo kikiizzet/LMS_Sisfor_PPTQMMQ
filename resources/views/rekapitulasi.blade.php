@@ -48,6 +48,9 @@
                 <a href="{{ route('raport-kmi.grid') }}" class="btn btn-warning btn-sm fw-bold px-3 py-2 rounded-pill shadow-sm mt-2 d-inline-flex align-items-center" style="font-size: 0.75rem;">
                     <i class="bi bi-grid-3x3-gap-fill me-2"></i> Mode Smart Grid (Input Cepat)
                 </a>
+                <a href="{{ route('admin.spk.index') }}" class="btn btn-primary btn-sm fw-bold px-3 py-2 rounded-pill shadow-sm mt-2 ms-2 d-inline-flex align-items-center" style="font-size: 0.75rem;">
+                    <i class="bi bi-award-fill me-2 text-warning"></i> SPK Fuzzy-SAW (Santri Berprestasi)
+                </a>
             </div>
             <div class="ms-md-auto col-12 col-md-4">
                 <div class="search-container">
@@ -60,39 +63,39 @@
     <!-- Stats Row -->
     <div class="row g-4 mb-4">
         <div class="col-md-4">
-            <div class="card p-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #0ea5e9, #2563eb);">
-                <div class="d-flex justify-content-between align-items-center text-white">
+            <div class="card p-4 border rounded-3 bg-white shadow-sm" style="border-color: #e2e8f0;">
+                <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="mb-1 opacity-75">Total Santri Terdata</p>
+                        <p class="mb-1 small fw-bold text-uppercase text-muted" style="letter-spacing:0.5px;">Total Santri Terdata</p>
                         <h2 class="fw-bold mb-0">{{ $rekap->count() }}</h2>
                     </div>
-                    <div class="bg-white bg-opacity-25 rounded-circle p-3">
+                    <div class="rounded-3 p-2 bg-light border text-muted">
                         <i class="bi bi-people-fill fs-3"></i>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card p-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #f59e0b, #d97706);">
-                <div class="d-flex justify-content-between align-items-center text-white">
+            <div class="card p-4 border rounded-3 bg-white shadow-sm" style="border-color: #e2e8f0;">
+                <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="mb-1 opacity-75">Rata-rata Tahfidz</p>
+                        <p class="mb-1 small fw-bold text-uppercase text-muted" style="letter-spacing:0.5px;">Rata-rata Tahfidz</p>
                         <h2 class="fw-bold mb-0">{{ number_format($rekap->where('has_tahfidz', true)->avg('rata_tahfidz'), 2) }}</h2>
                     </div>
-                    <div class="bg-white bg-opacity-25 rounded-circle p-3">
+                    <div class="rounded-3 p-2 bg-light border text-muted">
                         <i class="bi bi-book-half fs-3"></i>
                     </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card p-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #10b981, #059669);">
-                <div class="d-flex justify-content-between align-items-center text-white">
+            <div class="card p-4 border rounded-3 bg-white shadow-sm" style="border-color: #e2e8f0;">
+                <div class="d-flex justify-content-between align-items-center">
                     <div>
-                        <p class="mb-1 opacity-75">Rata-rata KMI</p>
+                        <p class="mb-1 small fw-bold text-uppercase text-muted" style="letter-spacing:0.5px;">Rata-rata KMI</p>
                         <h2 class="fw-bold mb-0">{{ number_format($rekap->where('has_kmi', true)->avg('rata_kmi'), 2) }}</h2>
                     </div>
-                    <div class="bg-white bg-opacity-25 rounded-circle p-3">
+                    <div class="rounded-3 p-2 bg-light border text-muted">
                         <i class="bi bi-mortarboard-fill fs-3"></i>
                     </div>
                 </div>

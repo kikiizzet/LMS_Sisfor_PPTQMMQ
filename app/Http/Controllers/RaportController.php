@@ -7,6 +7,7 @@ use App\Models\Raport;
 use App\Models\Musyrif;
 use App\Models\AkhlakPenilaian;
 use App\Models\Santri;
+use Illuminate\Support\Facades\Validator;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class RaportController extends Controller
@@ -14,78 +15,111 @@ class RaportController extends Controller
     // 1. Halaman Statistik Utama
     public function dashboard()
     {
-        // 1. STATISTIK TAHFIDZ
-        $totalSantriTahfidz = Raport::select('nama_santri')->distinct()->count();
-        $queryRataTahfidz = '(adab + kelancaran + tajwid + fashahah) / 4';
-        
-        $mumtazTahfidz = Raport::whereRaw("$queryRataTahfidz >= 90")->count();
-        $jayyidJiddanTahfidz = Raport::whereRaw("$queryRataTahfidz >= 80 AND $queryRataTahfidz < 90")->count();
-        $jayyidTahfidz = Raport::whereRaw("$queryRataTahfidz >= 70 AND $queryRataTahfidz < 80")->count();
-        $maqbulTahfidz = Raport::whereRaw("$queryRataTahfidz < 70")->count();
+        // 1. DATA MASTER SANTRI AKTIF (50 Santri)
+        $santriMaster = \App\Models\Santri::where('status', 'Aktif')->with('kelas')->orderBy('nama_lengkap')->get();
+        $totalSantriGlobal = $santriMaster->count();
 
-        // 2. STATISTIK KMI
+        // 2. DATA KMI & TAHFIDZ
         $totalKmi = \App\Models\RaportKmi::count();
         $riwayatKmi = \App\Models\RaportKmi::latest()->take(5)->get();
-        
-        // 3. DATA REKAPITULASI (INTEGRATED)
-        // Kita gunakan logika yang sama dengan rekapitulasi() tapi diringkas untuk dashboard
-        $tahfidzRaw = Raport::latest()->get();
-        $kmiRaw = \App\Models\RaportKmi::all();
+        $totalSantriTahfidz = \App\Models\TahfidzProgress::distinct('santri_id')->count('santri_id');
+        if ($totalSantriTahfidz === 0) {
+            $totalSantriTahfidz = Raport::select('nama_santri')->distinct()->count();
+        }
+
+        // Map KMI by no_induk
+        $kmiMap = \App\Models\RaportKmi::all()->keyBy('no_induk');
+
+        // Map Tahfidz Progress by santri_id
+        $tahfidzMap = \App\Models\TahfidzProgress::where('nilai_rata_rata', '>', 0)
+            ->groupBy('santri_id')
+            ->selectRaw('santri_id, AVG(nilai_rata_rata) as rata_tahfidz')
+            ->pluck('rata_tahfidz', 'santri_id')
+            ->toArray();
+
+        // Legacy Raport Tahfidz
+        $tahfidzLegacy = Raport::latest()->get();
         $normalize = function($name) { return strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $name)); };
-        
-        $studentMap = [];
-        foreach ($tahfidzRaw as $t) {
+        $legacyMap = [];
+        foreach ($tahfidzLegacy as $t) {
             $key = $normalize($t->nama_santri);
-            if (!isset($studentMap[$key])) {
-                $studentMap[$key] = [
-                    'nama' => $t->nama_santri,
-                    'rt' => ($t->adab + $t->kelancaran + $t->tajwid + $t->fashahah) / 4,
-                    'rk' => 0,
-                ];
+            if (!isset($legacyMap[$key])) {
+                $legacyMap[$key] = ($t->adab + $t->kelancaran + $t->tajwid + $t->fashahah) / 4;
             }
         }
-        foreach ($kmiRaw as $k) {
-            $key = $normalize($k->nama_santri);
+
+        $rekap = [];
+        foreach ($santriMaster as $s) {
+            // Nilai KMI
             $rk = 0;
-            if (!empty($k->nilai_mapel) && is_array($k->nilai_mapel)) {
+            $kmi = $kmiMap->get($s->no_induk);
+            if ($kmi && !empty($kmi->nilai_mapel) && is_array($kmi->nilai_mapel)) {
                 $totalVal = 0; $countM = 0;
-                foreach ($k->nilai_mapel as $m) {
-                    if (isset($m['p_a']) && is_numeric($m['p_a'])) { $totalVal += $m['p_a']; $countM++; }
+                foreach ($kmi->nilai_mapel as $m) {
+                    if (isset($m['p_a']) && is_numeric($m['p_a']) && $m['p_a'] > 0) {
+                        $totalVal += (float)$m['p_a'];
+                        $countM++;
+                    }
                 }
                 $rk = $countM > 0 ? $totalVal / $countM : 0;
             }
-            if (isset($studentMap[$key])) {
-                $studentMap[$key]['rk'] = $rk;
+
+            // Nilai Tahfidz
+            $rt = 0;
+            if (isset($tahfidzMap[$s->id])) {
+                $rt = (float)$tahfidzMap[$s->id];
             } else {
-                $studentMap[$key] = ['nama' => $k->nama_santri, 'rt' => 0, 'rk' => $rk];
+                $key = $normalize($s->nama_lengkap);
+                if (isset($legacyMap[$key])) {
+                    $rt = (float)$legacyMap[$key];
+                }
             }
+
+            $total = 0;
+            if ($rt > 0 && $rk > 0) {
+                $total = round(($rt + $rk) / 2, 2);
+            } elseif ($rt > 0 || $rk > 0) {
+                $total = round(max($rt, $rk), 2);
+            }
+
+            $predikat = 'Belum Diinput';
+            if ($total >= 90) {
+                $predikat = 'Mumtaz';
+            } elseif ($total >= 80) {
+                $predikat = 'Jayyid Jiddan';
+            } elseif ($total >= 70) {
+                $predikat = 'Jayyid';
+            } elseif ($total > 0) {
+                $predikat = 'Maqbul';
+            }
+
+            $rekap[] = (object) [
+                'id' => $s->id,
+                'nama' => $s->nama_lengkap,
+                'no_induk' => $s->no_induk,
+                'kelas' => $s->kelas->nama_kelas ?? '-',
+                'rk' => round($rk, 2),
+                'rt' => round($rt, 2),
+                'total' => $total,
+                'predikat' => $predikat,
+            ];
         }
 
-        $rekap = collect($studentMap)->map(function($item) {
-            $total = ($item['rt'] > 0 && $item['rk'] > 0) ? ($item['rt'] + $item['rk']) / 2 : max($item['rt'], $item['rk']);
-            return (object) ['nama' => $item['nama'], 'total' => $total];
-        })->values();
+        $rekap = collect($rekap);
 
-        $totalSantriGlobal = $rekap->count();
-        $topFiveGlobal = $rekap->sortByDesc('total')->take(5);
-        
-        // Predikat Global
-        $mumtaz = $rekap->where('total', '>=', 90)->count();
-        $jayyidJiddan = $rekap->where('total', '>=', 80)->where('total', '<', 90)->count();
-        $jayyid = $rekap->where('total', '>=', 70)->where('total', '<', 80)->count();
-        $maqbul = $rekap->where('total', '<', 70)->count();
+        // Top 5 hanya santri yang sudah punya nilai > 0
+        $topFiveGlobal = $rekap->where('total', '>', 0)->sortByDesc('total')->take(5);
 
-        // Korelasi Musyrif (Tetap dari Tahfidz)
-        $korelasiMusyrif = Raport::select('musyrif as nama')
-            ->selectRaw("count(case when $queryRataTahfidz >= 90 then 1 end) as mumtaz")
-            ->selectRaw("count(case when $queryRataTahfidz >= 80 and $queryRataTahfidz < 90 then 1 end) as jayyidJiddan")
-            ->selectRaw("count(case when $queryRataTahfidz >= 70 and $queryRataTahfidz < 80 then 1 end) as jayyid")
-            ->selectRaw("count(case when $queryRataTahfidz < 70 then 1 end) as maqbul")
-            ->groupBy('musyrif')
-            ->get();
+        // Predikat Counts
+        $mumtaz       = $rekap->where('predikat', 'Mumtaz')->count();
+        $jayyidJiddan = $rekap->where('predikat', 'Jayyid Jiddan')->count();
+        $jayyid       = $rekap->where('predikat', 'Jayyid')->count();
+        $maqbul       = $rekap->where('predikat', 'Maqbul')->count(); // Hanya yang ada nilai (> 0 dan < 70)
+        $belumDinilai = $rekap->where('predikat', 'Belum Diinput')->count(); // Nilai 0 / belum diinput
+        $sudahDinilai = $totalSantriGlobal - $belumDinilai;
 
         $riwayat = Raport::latest()->take(5)->get();
-        $totalMusyrif = Musyrif::count();
+        $totalMusyrif = \App\Models\Guru::where('is_active', true)->count();
 
         return view('dashboard', compact(
             'totalSantriTahfidz',
@@ -97,7 +131,8 @@ class RaportController extends Controller
             'jayyidJiddan', 
             'jayyid', 
             'maqbul', 
-            'korelasiMusyrif',
+            'belumDinilai',
+            'sudahDinilai',
             'topFiveGlobal',
             'riwayat',
             'rekap'
@@ -107,8 +142,16 @@ class RaportController extends Controller
     // 2. Halaman Form Input Nilai
     public function index()
     {
-        // Mengambil semua guru aktif dari tabel gurus untuk digunakan sebagai musyrif
-        $musyrif_list = \App\Models\Guru::where('is_active', true)->orderBy('nama')->get();
+        [$musyrif_list, $santri_db_list, $assignments] = $this->getTahfidzAssignments();
+        $santriByMusyrif = $assignments->map(function ($students) {
+            return $students->map(function ($student) {
+                return [
+                    'id' => $student->id,
+                    'name' => $student->nama_lengkap,
+                    'class' => $student->kelas->nama_kelas ?? '-',
+                ];
+            })->values();
+        });
 
         // Mengambil daftar santri unik beserta musyrif & skor terakhirnya
         $santri_list = Raport::select('nama_santri', 'musyrif', 'adab', 'kelancaran', 'tajwid', 'fashahah', 'catatan')
@@ -116,13 +159,8 @@ class RaportController extends Controller
                              ->get()
                              ->unique('nama_santri');
 
-        // Mengambil seluruh data santri aktif dari database master santri
-        $santri_db_list = \App\Models\Santri::where('status', 'Aktif')
-                             ->orderBy('nama_lengkap')
-                             ->get();
-
         // Pastikan return view mengarah ke file yang benar (input.blade.php)
-        return view('input', compact('musyrif_list', 'santri_list', 'santri_db_list'));
+        return view('input', compact('musyrif_list', 'santri_list', 'santri_db_list', 'santriByMusyrif'));
     }
 
     // 3. Halaman Tabel Daftar Santri
@@ -135,20 +173,78 @@ class RaportController extends Controller
 
     public function store(Request $request)
     {
-        $savedCount = 0;
-        foreach ($request->santri as $data) {
-            if (!empty($data['nama_santri'])) {
-                Raport::create([
-                    'nama_santri' => $data['nama_santri'],
-                    'musyrif'     => $data['musyrif'] ?? 'Ustadz Rizal Habibi',
-                    'adab'        => $data['adab'] ?? 0,
-                    'kelancaran'  => $data['kelancaran'] ?? 0,
-                    'tajwid'      => $data['tajwid'] ?? 0,
-                    'fashahah'    => $data['fashahah'] ?? 0,
-                    'catatan'     => $data['catatan'] ?? '-',
-                ]);
-                $savedCount++;
+        [$musyrifList, $santriList, $assignments] = $this->getTahfidzAssignments();
+        $rules = [
+            'santri' => 'required|array',
+            'santri.*' => 'required|array',
+            'santri.*.santri_id' => 'nullable|integer|exists:santris,id',
+            'santri.*.guru_id' => 'nullable|integer|exists:gurus,id',
+            'santri.*.catatan' => 'nullable|string',
+            'santri.*.adab' => 'nullable|numeric|between:1,100',
+            'santri.*.kelancaran' => 'nullable|numeric|between:1,100',
+            'santri.*.tajwid' => 'nullable|numeric|between:1,100',
+            'santri.*.fashahah' => 'nullable|numeric|between:1,100',
+        ];
+
+        foreach ($request->input('santri', []) as $index => $data) {
+            if (!is_array($data)) {
+                continue;
             }
+            if (filled($data['santri_id'] ?? null)) {
+                $rules["santri.$index.guru_id"] = 'required|integer|exists:gurus,id';
+                foreach (['adab', 'kelancaran', 'tajwid', 'fashahah'] as $field) {
+                    $rules["santri.$index.$field"] = 'required|numeric|between:1,100';
+                }
+            }
+        }
+
+        $validator = Validator::make($request->all(), $rules);
+        $validator->after(function ($validator) use ($request, $assignments) {
+            $selectedStudents = [];
+
+            foreach ($request->input('santri', []) as $index => $data) {
+                if (!is_array($data)) {
+                    continue;
+                }
+                $studentId = $data['santri_id'] ?? null;
+                if (!filled($studentId)) {
+                    continue;
+                }
+
+                $teacherId = $data['guru_id'] ?? null;
+                if (!$teacherId || !$assignments->get($teacherId, collect())->contains('id', (int) $studentId)) {
+                    $validator->errors()->add("santri.$index.santri_id", 'Santri tidak termasuk kelompok ustadz pengampu yang dipilih.');
+                }
+
+                if (isset($selectedStudents[$studentId])) {
+                    $validator->errors()->add("santri.$index.santri_id", 'Santri yang sama tidak boleh dipilih lebih dari satu kali.');
+                }
+                $selectedStudents[$studentId] = true;
+            }
+        });
+        $validated = $validator->validate();
+
+        $teacherById = $musyrifList->keyBy('id');
+        $studentById = $santriList->keyBy('id');
+        $savedCount = 0;
+        foreach ($validated['santri'] as $data) {
+            if (!filled($data['santri_id'] ?? null)) {
+                continue;
+            }
+
+            $student = $studentById->get($data['santri_id']);
+            $teacher = $teacherById->get($data['guru_id']);
+
+            Raport::create([
+                'nama_santri' => $student->nama_lengkap,
+                'musyrif' => $teacher->nama,
+                'adab' => $data['adab'],
+                'kelancaran' => $data['kelancaran'],
+                'tajwid' => $data['tajwid'],
+                'fashahah' => $data['fashahah'],
+                'catatan' => $data['catatan'] ?? '-',
+            ]);
+            $savedCount++;
         }
         return redirect('/daftar')->with('success', "Berhasil menyimpan $savedCount data.");
     }
@@ -163,8 +259,36 @@ class RaportController extends Controller
     public function update(Request $request, $id)
     {
         $santri = Raport::findOrFail($id);
-        $santri->update($request->all());
+        $validated = $request->validate([
+            'nama_santri' => 'required|string|max:255',
+            'musyrif' => 'required|string|max:255',
+            'adab' => 'required|numeric|between:1,100',
+            'kelancaran' => 'required|numeric|between:1,100',
+            'tajwid' => 'required|numeric|between:1,100',
+            'fashahah' => 'required|numeric|between:1,100',
+        ]);
+        $santri->update($validated);
         return redirect('/daftar')->with('success', 'Data berhasil diperbarui!');
+    }
+
+    private function getTahfidzAssignments()
+    {
+        $teachers = \App\Models\Guru::where('is_active', true)->orderBy('nama')->get();
+        $students = Santri::where('status', 'Aktif')
+            ->with('kelas')
+            ->orderBy('nama_lengkap')
+            ->get();
+        $assignments = $teachers->mapWithKeys(function ($teacher) {
+            return [$teacher->id => collect()];
+        });
+
+        foreach ($students as $student) {
+            if ($assignments->has($student->guru_id)) {
+                $assignments->get($student->guru_id)->push($student);
+            }
+        }
+
+        return [$teachers, $students, $assignments];
     }
 
     public function destroy($id)
@@ -232,7 +356,7 @@ class RaportController extends Controller
             if ($nilaiAngka >= 90) $fuzzy = 95.0;
             elseif ($nilaiAngka >= 80) $fuzzy = 85.0;
             elseif ($nilaiAngka >= 75) $fuzzy = 77.5;
-            elseif ($nilaiAngka > 0)  $fuzzy = 37.5;
+            elseif ($nilaiAngka > 0)  $fuzzy = 65.0;
             else $fuzzy = 0;
             // Normalisasi SAW: nilai / max_value (max = 95)
             return $fuzzy > 0 ? round($fuzzy / 95.0, 4) : 0;

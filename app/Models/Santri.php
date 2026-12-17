@@ -11,7 +11,9 @@ class Santri extends Model
         'nama_lengkap',
         'no_induk',
         'nisn',
+        'no_wa_ortu',
         'kelas_id',
+        'guru_id',
         'jenis_kelamin',
         'tempat_lahir',
         'tanggal_lahir',
@@ -25,6 +27,11 @@ class Santri extends Model
         return $this->belongsTo(Kelas::class, 'kelas_id');
     }
 
+    public function guru()
+    {
+        return $this->belongsTo(Guru::class, 'guru_id');
+    }
+
     public function presensis()
     {
         return $this->hasMany(Presensi::class, 'santri_id');
@@ -33,5 +40,15 @@ class Santri extends Model
     public function akhlakPenilaians()
     {
         return $this->hasMany(AkhlakPenilaian::class, 'santri_id');
+    }
+
+    public function tahfidzProgress()
+    {
+        return $this->hasMany(TahfidzProgress::class, 'santri_id');
+    }
+
+    public function waNotificationLogs()
+    {
+        return $this->hasMany(WaNotificationLog::class, 'santri_id');
     }
 }

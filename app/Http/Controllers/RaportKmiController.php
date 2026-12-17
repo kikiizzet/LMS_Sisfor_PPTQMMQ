@@ -42,7 +42,7 @@ class RaportKmiController extends Controller
 
     public function store(Request $request)
     {
-        // Validasi dan penyimpanan nilai_mapel serta ekstrakurikuler yang dikirim sebagai array
+        $this->validateScoreInputs($request);
         RaportKmi::create($request->all());
         return redirect()->route('raport-kmi.index')->with('success', 'Raport KMI berhasil ditambahkan.');
     }
@@ -103,6 +103,7 @@ class RaportKmiController extends Controller
     public function update(Request $request, $id)
     {
         $raport = RaportKmi::findOrFail($id);
+        $this->validateScoreInputs($request);
         $raport->update($request->all());
         return redirect()->route('raport-kmi.index')->with('success', 'Raport KMI berhasil diperbarui.');
     }
@@ -337,8 +338,11 @@ class RaportKmiController extends Controller
             fclose($file);
         }
 
-        $count = 0;
-        Log::info("Import Excel: Ditemukan " . count($rows) . " baris data untuk diproses.");
+        $mapels = [
+            'nahwu', 'mutholaah', 'shorof', 'mahfudzat', 'reading', 'dictation',
+            'mufrodzat', 'vocabularies', 'akhlak_lil_banin', 'durusuttafsir',
+            'ushul_fiqh', 'arbain_nawawi', 'bahasa_inggris', 'bahasa_arab', 'praktik_ibadah'
+        ];
 
         foreach ($rows as $index => $row) {
             // Ensure $row has enough columns to match $header
@@ -346,7 +350,37 @@ class RaportKmiController extends Controller
                 $row = array_pad($row, count($header), '');
             }
             $data = array_combine($header, array_slice($row, 0, count($header)));
-            
+
+            foreach ($mapels as $mapel) {
+                foreach (['p', 'k', 's'] as $component) {
+                    $value = trim((string) ($data["{$mapel}_{$component}"] ?? ''));
+                    if ($value !== '' && (!is_numeric($value) || (float) $value < 1 || (float) $value > 100)) {
+                        return redirect()->route('raport-kmi.index')->with(
+                            'error',
+                            "Nilai {$mapel} pada baris " . ($index + 2) . ' harus berada di antara 1 dan 100.'
+                        );
+                    }
+                }
+
+                $kkm = trim((string) ($data["{$mapel}_kkm"] ?? ''));
+                if ($kkm !== '' && (!is_numeric($kkm) || (float) $kkm < 1 || (float) $kkm > 100)) {
+                    return redirect()->route('raport-kmi.index')->with(
+                        'error',
+                        "KKM {$mapel} pada baris " . ($index + 2) . ' harus berada di antara 1 dan 100.'
+                    );
+                }
+            }
+        }
+
+        $count = 0;
+        Log::info("Import Excel: Ditemukan " . count($rows) . " baris data untuk diproses.");
+
+        foreach ($rows as $index => $row) {
+            if (count($header) > count($row)) {
+                $row = array_pad($row, count($header), '');
+            }
+            $data = array_combine($header, array_slice($row, 0, count($header)));
+
             // Log baris yang diproses (terutama nama santri) untuk memudahkan debugging
             $nama = $data['nama_santri'] ?? 'TANPA NAMA';
             Log::info("Import Excel: Memproses baris #" . ($index + 1), ['nama' => $nama]);
@@ -372,24 +406,25 @@ class RaportKmiController extends Controller
                 'ekstrakurikuler' => []
             ];
 
-            $mapels = [
-                'nahwu', 'mutholaah', 'shorof', 'mahfudzat', 'reading', 'dictation', 
-                'mufrodzat', 'vocabularies', 'akhlak_lil_banin', 'durusuttafsir', 
-                'ushul_fiqh', 'arbain_nawawi', 'bahasa_inggris', 'bahasa_arab', 'praktik_ibadah'
-            ];
-
             foreach ($mapels as $m) {
-                $p = (int)($data["{$m}_p"] ?? 0);
-                $kkm = (int)($data["{$m}_kkm"] ?? 65);
+                $nilai = [];
+                foreach (['p', 'k', 's'] as $component) {
+                    $rawValue = trim((string) ($data["{$m}_{$component}"] ?? ''));
+                    $nilai[$component] = $rawValue === '' ? null : (float) $rawValue;
+                }
+
+                $rawKkm = trim((string) ($data["{$m}_kkm"] ?? ''));
+                $p = $nilai['p'];
+                $kkm = $rawKkm === '' ? 65 : (int) $rawKkm;
                 $raportData['nilai_mapel'][$m] = [
-                    'kkm' => $kkm ?: 65,
+                    'kkm' => $kkm,
                     'p_a' => $p,
                     'p_h' => $this->terbilang($p),
-                    'k_a' => (int)($data["{$m}_k"] ?? 0),
-                    'k_h' => $this->terbilang((int)($data["{$m}_k"] ?? 0)),
-                    's_a' => (int)($data["{$m}_s"] ?? 0),
-                    's_h' => $this->terbilang((int)($data["{$m}_s"] ?? 0)),
-                    'ketercapaian' => $p >= $kkm ? 'Melampaui Kompetensi' : 'Perlu Bimbingan'
+                    'k_a' => $nilai['k'],
+                    'k_h' => $this->terbilang($nilai['k']),
+                    's_a' => $nilai['s'],
+                    's_h' => $this->terbilang($nilai['s']),
+                    'ketercapaian' => $p === null ? '' : ($p >= $kkm ? 'Melampaui Kompetensi' : 'Perlu Bimbingan')
                 ];
             }
 
@@ -420,7 +455,7 @@ class RaportKmiController extends Controller
             'id' => 'required|exists:raport_kmis,id',
             'mapel' => 'required',
             'type' => 'required|in:p_a,k_a,s_a',
-            'value' => 'required|numeric|min:0|max:100'
+            'value' => 'nullable|numeric|between:1,100'
         ]);
 
         $raport = RaportKmi::findOrFail($request->id);
@@ -433,9 +468,9 @@ class RaportKmiController extends Controller
         if (!isset($nilai_mapel[$mapel])) {
             $nilai_mapel[$mapel] = [
                 'kkm' => 65,
-                'p_a' => 0, 'p_h' => '',
-                'k_a' => 0, 'k_h' => '',
-                's_a' => 0, 's_h' => '',
+                'p_a' => null, 'p_h' => '',
+                'k_a' => null, 'k_h' => '',
+                's_a' => null, 's_h' => '',
                 'ketercapaian' => ''
             ];
         }
@@ -449,8 +484,12 @@ class RaportKmiController extends Controller
 
         // Update ketercapaian jika yang diupdate adalah Pengetahuan (p_a)
         if ($type === 'p_a') {
-            $kkm = $nilai_mapel[$mapel]['kkm'] ?? 65;
-            $nilai_mapel[$mapel]['ketercapaian'] = (int)$value >= (int)$kkm ? 'Melampaui Kompetensi' : 'Perlu Bimbingan';
+            if ($value === null) {
+                $nilai_mapel[$mapel]['ketercapaian'] = '';
+            } else {
+                $kkm = $nilai_mapel[$mapel]['kkm'] ?? 65;
+                $nilai_mapel[$mapel]['ketercapaian'] = (int)$value >= (int)$kkm ? 'Melampaui Kompetensi' : 'Perlu Bimbingan';
+            }
         }
 
         $raport->nilai_mapel = $nilai_mapel;
@@ -461,6 +500,18 @@ class RaportKmiController extends Controller
             'message' => 'Nilai berhasil diperbarui',
             'new_huruf' => $nilai_mapel[$mapel][$type_huruf],
             'ketercapaian' => $nilai_mapel[$mapel]['ketercapaian'] ?? ''
+        ]);
+    }
+
+    private function validateScoreInputs(Request $request): void
+    {
+        $request->validate([
+            'nilai_mapel' => 'nullable|array',
+            'nilai_mapel.*.kkm' => 'nullable|numeric|between:1,100',
+            'nilai_mapel.*.p_a' => 'nullable|numeric|between:1,100',
+            'nilai_mapel.*.k_a' => 'nullable|numeric|between:1,100',
+            'nilai_mapel.*.s_a' => 'nullable|numeric|between:1,100',
+            'ekstrakurikuler.*.nilai' => 'nullable|numeric|between:1,100',
         ]);
     }
 
@@ -479,14 +530,19 @@ class RaportKmiController extends Controller
                 if (strpos($part, ':') !== false) {
                     list($nama, $nilai) = explode(':', $part, 2);
                     $nilaiClean = trim($nilai);
+                    if ($nilaiClean !== '' && (!is_numeric($nilaiClean) || (float) $nilaiClean < 1 || (float) $nilaiClean > 100)) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'ekstrakurikuler' => 'Nilai ekstrakurikuler harus berada di antara 1 dan 100.'
+                        ]);
+                    }
                     $ekskul[] = [
                         'nama' => trim($nama),
-                        'nilai' => $nilaiClean !== '' ? (int)$nilaiClean : 0
+                        'nilai' => $nilaiClean !== '' ? (int)$nilaiClean : null
                     ];
                 } else {
                     $ekskul[] = [
                         'nama' => $part,
-                        'nilai' => 0
+                        'nilai' => null
                     ];
                 }
             }

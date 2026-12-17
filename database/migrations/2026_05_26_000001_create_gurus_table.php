@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('wali_kelas')->nullable();
             $table->integer('jtm')->nullable()->comment('Jam Tugas Mengajar');
             $table->string('foto')->nullable();
+            $table->longText('ttd')->nullable()->comment('Tanda Tangan Digital (Base64)');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 

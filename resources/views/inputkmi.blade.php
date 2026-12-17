@@ -3,14 +3,14 @@
 @section('main-content')
 <style>
     :root {
-        --primary-gradient: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+        --primary-color: #2563eb;
         --glass-bg: rgba(255, 255, 255, 0.95);
         --table-border: #f1f4f9;
         --accent-color: #0ea5e9;
     }
 
     .content-wrapper {
-        background: radial-gradient(circle at top right, #f8fafc, #ffffff);
+        background: #f8fafc;
         min-height: 100vh;
         width: 100%;
         padding-bottom: 50px;
@@ -18,7 +18,7 @@
     }
 
     [data-theme="dark"] .content-wrapper {
-        background: radial-gradient(circle at top right, #0f172a, #1e293b);
+        background: #0f172a;
     }
 
     /* Card Styling */
@@ -193,6 +193,16 @@
             </div>
         </div>
 
+        @if($errors->any())
+            <div class="alert alert-danger border-0 rounded-3 mb-4" role="alert">
+                <ul class="mb-0 ps-3">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <form action="{{ route('raport-kmi.store') }}" method="POST">
             @csrf
             
@@ -207,7 +217,7 @@
                     <div class="row g-4">
                         <div class="col-md-4">
                             <label class="form-label-custom">Nama Lengkap Santri</label>
-                            <select name="nama_santri" required class="form-select form-control-minimal" id="kmi_santri_select">
+                            <select name="nama_santri" required class="form-select form-control-minimal select-searchable" id="kmi_santri_select">
                                 <option value="">-- Pilih Santri --</option>
                                 @foreach($santri_db_list as $s)
                                     <option value="{{ $s->nama_lengkap }}" 
@@ -288,23 +298,23 @@
                                     <div class="fw-bold text-dark small">{{ $name }}</div>
                                 </td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="65" class="score-input input-kkm" style="background: #f1f5f9; color: #475569; width: 45px; font-size: 0.75rem;">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="65" min="1" max="100" class="score-input input-kkm" style="background: #f1f5f9; color: #475569; width: 45px; font-size: 0.75rem;">
                                 </td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center justify-content-center gap-1">
-                                        <input type="number" name="nilai_mapel[{{ $key }}][p_a]" class="score-input input-angka" data-target="p_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
+                                        <input type="number" name="nilai_mapel[{{ $key }}][p_a]" min="1" max="100" class="score-input input-angka" data-target="p_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
                                         <input type="hidden" name="nilai_mapel[{{ $key }}][p_h]" id="p_h_{{ $key }}">
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center justify-content-center gap-1">
-                                        <input type="number" name="nilai_mapel[{{ $key }}][k_a]" class="score-input input-angka" data-target="k_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
+                                        <input type="number" name="nilai_mapel[{{ $key }}][k_a]" min="1" max="100" class="score-input input-angka" data-target="k_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
                                         <input type="hidden" name="nilai_mapel[{{ $key }}][k_h]" id="k_h_{{ $key }}">
                                     </div>
                                 </td>
                                 <td class="text-center d-none d-lg-table-cell">
                                     <div class="d-flex align-items-center justify-content-center gap-1">
-                                        <input type="number" name="nilai_mapel[{{ $key }}][s_a]" class="score-input input-angka" data-target="s_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
+                                        <input type="number" name="nilai_mapel[{{ $key }}][s_a]" min="1" max="100" class="score-input input-angka" data-target="s_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
                                         <input type="hidden" name="nilai_mapel[{{ $key }}][s_h]" id="s_h_{{ $key }}">
                                     </div>
                                 </td>
@@ -321,23 +331,23 @@
                                     <div class="fw-bold text-dark small">{{ $name }}</div>
                                 </td>
                                 <td class="text-center">
-                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="65" class="score-input input-kkm" style="background: #f1f5f9; color: #475569; width: 45px; font-size: 0.75rem;">
+                                    <input type="number" name="nilai_mapel[{{ $key }}][kkm]" value="65" min="1" max="100" class="score-input input-kkm" style="background: #f1f5f9; color: #475569; width: 45px; font-size: 0.75rem;">
                                 </td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center justify-content-center gap-1">
-                                        <input type="number" name="nilai_mapel[{{ $key }}][p_a]" class="score-input input-angka" data-target="p_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
+                                        <input type="number" name="nilai_mapel[{{ $key }}][p_a]" min="1" max="100" class="score-input input-angka" data-target="p_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
                                         <input type="hidden" name="nilai_mapel[{{ $key }}][p_h]" id="p_h_{{ $key }}">
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     <div class="d-flex align-items-center justify-content-center gap-1">
-                                        <input type="number" name="nilai_mapel[{{ $key }}][k_a]" class="score-input input-angka" data-target="k_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
+                                        <input type="number" name="nilai_mapel[{{ $key }}][k_a]" min="1" max="100" class="score-input input-angka" data-target="k_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
                                         <input type="hidden" name="nilai_mapel[{{ $key }}][k_h]" id="k_h_{{ $key }}">
                                     </div>
                                 </td>
                                 <td class="text-center d-none d-lg-table-cell">
                                     <div class="d-flex align-items-center justify-content-center gap-1">
-                                        <input type="number" name="nilai_mapel[{{ $key }}][s_a]" class="score-input input-angka" data-target="s_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
+                                        <input type="number" name="nilai_mapel[{{ $key }}][s_a]" min="1" max="100" class="score-input input-angka" data-target="s_h_{{ $key }}" style="width: 45px; font-size: 0.75rem;">
                                         <input type="hidden" name="nilai_mapel[{{ $key }}][s_h]" id="s_h_{{ $key }}">
                                     </div>
                                 </td>
@@ -359,7 +369,8 @@
                             <div class="section-title"><i class="bi bi-stars"></i> EKSTRAKURIKULER</div>
                         </div>
                         <div class="card-body p-4">
-                            @for($i = 0; $i < 5; $i++)
+                            @php $jumlahSlotEkskul = max(1, $ekskul_list->count()); @endphp
+                            @for($i = 0; $i < $jumlahSlotEkskul; $i++)
                             <div class="row g-2 mb-3">
                                 <div class="col-8">
                                     <select name="ekstrakurikuler[{{ $i }}][nama]" class="form-select form-control-minimal text-sm p-2">
@@ -370,11 +381,11 @@
                                     </select>
                                 </div>
                                 <div class="col-4">
-                                    <input type="number" name="ekstrakurikuler[{{ $i }}][nilai]" placeholder="0" class="form-control form-control-minimal text-center p-2 fw-bold text-primary">
+                                    <input type="number" name="ekstrakurikuler[{{ $i }}][nilai]" min="1" max="100" class="form-control form-control-minimal text-center p-2 fw-bold text-primary">
                                 </div>
                             </div>
                             @endfor
-                            <p class="text-muted small mt-2 italic"><i class="bi bi-info-circle me-1"></i> Maksimal 5 kegiatan.</p>
+                            <p class="text-muted small mt-2 italic"><i class="bi bi-info-circle me-1"></i> Tersedia {{ $ekskul_list->count() }} kegiatan ekskul aktif (otomatis mengikuti Master Data).</p>
                         </div>
                     </div>
                 </div>

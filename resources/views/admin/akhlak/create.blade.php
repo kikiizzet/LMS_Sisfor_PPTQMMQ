@@ -351,7 +351,7 @@
 
                                 <div class="mb-3">
                                     <label class="form-label small fw-bold text-muted">Santri</label>
-                                    <select name="santri_id" class="form-select" required>
+                                    <select name="santri_id" class="form-select select-searchable" placeholder="-- Ketik nama atau NIS santri --" required>
                                         <option value="">-- Pilih Santri --</option>
                                         @foreach(\App\Models\Santri::where('status', 'Aktif')->with('kelas')->orderBy('nama_lengkap')->get() as $santriItem)
                                             <option value="{{ $santriItem->id }}">

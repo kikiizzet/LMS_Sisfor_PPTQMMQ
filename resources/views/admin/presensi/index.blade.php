@@ -3,11 +3,11 @@
 @section('main-content')
 <style>
     :root {
-        --primary-gradient: linear-gradient(135deg, #0061ff 0%, #60efff 100%);
+        --primary-color: #2563eb;
     }
 
     .content-wrapper {
-        background: radial-gradient(circle at top right, #f8faff, #ffffff);
+        background: #f8fafc;
         min-height: 100vh;
         width: 100%;
     }
@@ -53,27 +53,27 @@
         margin-top: 8px;
     }
 
-    .stat-hadir { background: linear-gradient(135deg, #dcfce7, #bbf7d0); }
+    .stat-hadir { background: #dcfce7; border: 1px solid #bbf7d0; }
     .stat-hadir::before { background: #22c55e; }
     .stat-hadir .stat-number { color: #166534; }
     .stat-hadir .stat-label { color: #15803d; }
 
-    .stat-sakit { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+    .stat-sakit { background: #fef3c7; border: 1px solid #fde68a; }
     .stat-sakit::before { background: #f59e0b; }
     .stat-sakit .stat-number { color: #92400e; }
     .stat-sakit .stat-label { color: #a16207; }
 
-    .stat-izin { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+    .stat-izin { background: #dbeafe; border: 1px solid #bfdbfe; }
     .stat-izin::before { background: #3b82f6; }
     .stat-izin .stat-number { color: #1e40af; }
     .stat-izin .stat-label { color: #1d4ed8; }
 
-    .stat-alfa { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+    .stat-alfa { background: #fee2e2; border: 1px solid #fecaca; }
     .stat-alfa::before { background: #ef4444; }
     .stat-alfa .stat-number { color: #991b1b; }
     .stat-alfa .stat-label { color: #b91c1c; }
 
-    .stat-belum { background: linear-gradient(135deg, #f1f5f9, #e2e8f0); }
+    .stat-belum { background: #f1f5f9; border: 1px solid #e2e8f0; }
     .stat-belum::before { background: #94a3b8; }
     .stat-belum .stat-number { color: #475569; }
     .stat-belum .stat-label { color: #64748b; }
@@ -212,13 +212,13 @@
                         <label class="form-label fw-bold small text-uppercase" style="letter-spacing: 1px;">
                             <i class="fas fa-calendar-day me-1"></i>Tanggal
                         </label>
-                        <input type="date" name="tanggal" class="form-control" value="{{ $tanggal }}" style="border-radius: 12px; border: 2px solid #f0f0f0;">
+                        <input type="date" name="tanggal" class="form-control" value="{{ $tanggal }}" onchange="this.form.submit()" style="border-radius: 12px; border: 2px solid #f0f0f0;">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold small text-uppercase" style="letter-spacing: 1px;">
                             <i class="fas fa-school me-1"></i>Filter Kelas
                         </label>
-                        <select name="kelas_id" class="form-select" style="border-radius: 12px; border: 2px solid #f0f0f0;">
+                        <select name="kelas_id" class="form-select" onchange="this.form.submit()" style="border-radius: 12px; border: 2px solid #f0f0f0;">
                             <option value="">-- Semua Kelas --</option>
                             @foreach($kelasList as $k)
                                 <option value="{{ $k->id }}" {{ $kelasId == $k->id ? 'selected' : '' }}>{{ $k->nama_kelas }}</option>
@@ -276,10 +276,18 @@
                         <i class="fas fa-list-check me-2 text-primary"></i>
                         Daftar Santri — {{ \Carbon\Carbon::parse($tanggal)->translatedFormat('l, d F Y') }}
                     </h5>
-                    <div class="quick-action-bar">
+                    <div class="quick-action-bar align-items-center">
+                        <span id="unsavedBadge" class="badge bg-warning text-dark d-none" style="padding: 8px 12px; border-radius: 10px;">
+                            <i class="fas fa-exclamation-circle me-1"></i>Perubahan belum disimpan
+                        </span>
                         <button type="button" class="quick-btn quick-btn-hadir" onclick="setAllStatus('Hadir')">
                             <i class="fas fa-check-double me-1"></i>Semua Hadir
                         </button>
+                        @if($santris->count() > 0)
+                        <button type="submit" form="formPresensi" class="btn btn-primary btn-sm px-3" style="border-radius: 10px; font-weight: 700; padding: 8px 16px;">
+                            <i class="fas fa-save me-1"></i>Simpan Presensi
+                        </button>
+                        @endif
                     </div>
                 </div>
 
@@ -377,6 +385,9 @@ function setStatus(santriId, index, status, btn) {
     // Activate clicked button
     btn.classList.add('active-' + status.toLowerCase());
 
+    const unsaved = document.getElementById('unsavedBadge');
+    if (unsaved) unsaved.classList.remove('d-none');
+
     // Update stats dynamically
     updateStats();
 }
@@ -391,6 +402,9 @@ function setAllStatus(status) {
         // Activate the first button (Hadir)
         group.querySelector('.status-btn').classList.add('active-' + status.toLowerCase());
     });
+
+    const unsaved = document.getElementById('unsavedBadge');
+    if (unsaved) unsaved.classList.remove('d-none');
 
     updateStats();
 }

@@ -28,6 +28,11 @@ return [
         ],
     ],
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN', ''),
+        'url'   => 'https://api.fonnte.com/send',
+    ],
+
     'gemini' => [
         'api_keys' => array_filter(array_map('trim', explode(',', env('GEMINI_API_KEYS', env('GEMINI_API_KEY', ''))))),
         'model' => env('GEMINI_MODEL', 'gemini-2.0-flash'),

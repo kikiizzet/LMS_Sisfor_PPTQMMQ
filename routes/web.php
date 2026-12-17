@@ -112,9 +112,13 @@ Route::get('/raport/{token}', [PublicRaportController::class, 'show'])->name('ra
 // Semua rute di bawah ini HANYA bisa diakses jika sudah LOGIN
 Route::middleware(['auth'])->group(function () {
 
-    // Halaman Dashboard (setelah login)
-    Route::get('/dashboard', [RaportController::class, 'dashboard'])->name('dashboard');
+    // Halaman Dashboard (setelah login) - Khusus Admin; Kepala Pesantren diarahkan ke SPK
+    Route::get('/dashboard', [RaportController::class, 'dashboard'])
+        ->middleware(['role:admin'])
+        ->name('dashboard');
 
+    // Semua rute manajemen di bawah ini HANYA untuk Admin/Musyrif
+    Route::middleware(['role:admin'])->group(function () {
     // Halaman Entry Nilai
     Route::get('/input', [RaportController::class, 'index']);
     Route::post('/simpan-nilai', [RaportController::class, 'store']);
@@ -138,9 +142,23 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/musyrif/{id}', [App\Http\Controllers\MusyrifController::class, 'update']);
     Route::delete('/musyrif/{id}', [App\Http\Controllers\MusyrifController::class, 'destroy']);
 
-    // Logout route
+    }); // end role:admin (tahfidz)
+
+    // Logout route (semua user yang login)
     Route::post('/logout', [App\Http\Controllers\Auth\AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
+
+    // SPK Pemilihan Santri Berprestasi (Fuzzy-SAW) - Bisa diakses Admin & Kepala Pesantren (Hanya lihat ranking & breakdown)
+    Route::middleware(['role:admin,kepala_pesantren'])->group(function () {
+        Route::get('/admin/spk-fuzzy-saw', [\App\Http\Controllers\SpkController::class, 'index'])->name('admin.spk.index');
+        Route::get('/admin/spk-fuzzy-saw/transparansi/{santriId}', [\App\Http\Controllers\SpkController::class, 'transparansi'])->name('admin.spk.transparansi');
+    });
+
+    Route::middleware(['role:admin'])->group(function () {
+    // Cetak SPK hanya untuk Admin
+    Route::get('/admin/spk-fuzzy-saw/cetak', [\App\Http\Controllers\SpkController::class, 'cetak'])
+        ->middleware(['role:admin'])
+        ->name('admin.spk.cetak');
     // Raport KMI Management Routes
     Route::get('/raport-kmi', [App\Http\Controllers\RaportKmiController::class, 'index'])->name('raport-kmi.index');
     Route::get('/raport-kmi/create', [App\Http\Controllers\RaportKmiController::class, 'create'])->name('raport-kmi.create');
@@ -181,6 +199,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('/admin/ekstrakurikuler', \App\Http\Controllers\EkstrakurikulerController::class)->names('admin.ekstrakurikuler')->except(['show']);
     Route::resource('/admin/teaching', \App\Http\Controllers\TeachingController::class)->names('admin.teaching')->except(['show']);
     Route::resource('/admin/santri', \App\Http\Controllers\SantriController::class)->names('admin.santri')->except(['show']);
+    Route::get('/admin/tahfidz/penugasan', [\App\Http\Controllers\SantriController::class, 'assignments'])->name('admin.santri.assignments');
+    Route::put('/admin/tahfidz/penugasan', [\App\Http\Controllers\SantriController::class, 'updateAssignments'])->name('admin.santri.assignments.update');
     Route::get('/admin/mutasi-kelas', [\App\Http\Controllers\MutasiKelasController::class, 'index'])->name('admin.mutasi-kelas.index');
     Route::post('/admin/mutasi-kelas/proses', [\App\Http\Controllers\MutasiKelasController::class, 'proses'])->name('admin.mutasi-kelas.proses');
 
@@ -200,4 +220,23 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/admin/presensi/rekap', [\App\Http\Controllers\PresensiController::class, 'rekap'])->name('admin.presensi.rekap');
     Route::post('/admin/presensi/update-single', [\App\Http\Controllers\PresensiController::class, 'updateSingle'])->name('admin.presensi.update-single');
     Route::get('/admin/presensi/summary/{no_induk}', [\App\Http\Controllers\PresensiController::class, 'getSummary'])->name('admin.presensi.summary');
+
+    // Progress Hafalan Santri (Buku Mutabaah Tahfidz)
+    Route::get('/admin/tahfidz-progress', [\App\Http\Controllers\TahfidzProgressController::class, 'index'])->name('admin.tahfidz-progress.index');
+    Route::get('/admin/tahfidz-progress/create', [\App\Http\Controllers\TahfidzProgressController::class, 'create'])->name('admin.tahfidz-progress.create');
+    Route::post('/admin/tahfidz-progress', [\App\Http\Controllers\TahfidzProgressController::class, 'store'])->name('admin.tahfidz-progress.store');
+    Route::get('/admin/tahfidz-progress/{id}/edit', [\App\Http\Controllers\TahfidzProgressController::class, 'edit'])->name('admin.tahfidz-progress.edit');
+    Route::put('/admin/tahfidz-progress/{id}', [\App\Http\Controllers\TahfidzProgressController::class, 'update'])->name('admin.tahfidz-progress.update');
+    Route::delete('/admin/tahfidz-progress/{id}', [\App\Http\Controllers\TahfidzProgressController::class, 'destroy'])->name('admin.tahfidz-progress.destroy');
+    Route::get('/admin/tahfidz-progress/rekap', [\App\Http\Controllers\TahfidzProgressController::class, 'rekap'])->name('admin.tahfidz-progress.rekap');
+
+    // Notifikasi WhatsApp (Fonnte API)
+    Route::post('/admin/whatsapp/kirim-mingguan', [\App\Http\Controllers\WhatsappController::class, 'kirimMingguan'])->name('admin.wa.kirim-mingguan');
+    Route::post('/admin/whatsapp/kirim-semester', [\App\Http\Controllers\WhatsappController::class, 'kirimSemester'])->name('admin.wa.kirim-semester');
+    Route::get('/admin/whatsapp/riwayat', [\App\Http\Controllers\WhatsappController::class, 'riwayat'])->name('admin.wa.riwayat');
+
+    // SPK Pemilihan Santri Berprestasi (Kirim WA hanya oleh Admin)
+    Route::post('/admin/spk-fuzzy-saw/kirim-wa', [\App\Http\Controllers\SpkController::class, 'kirimWa'])
+        ->name('admin.spk.kirim-wa');
+    }); // end role:admin
 });

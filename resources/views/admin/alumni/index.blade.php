@@ -3,11 +3,11 @@
 @section('main-content')
 <style>
     :root {
-        --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        --primary-gradient: #16a34a;
     }
 
     .content-wrapper {
-        background: radial-gradient(circle at top right, #f8faff, #ffffff);
+        background: #f8fafc;
         min-height: 100vh;
         width: 100%;
     }
@@ -83,7 +83,7 @@
     .avatar-circle {
         width: 40px;
         height: 40px;
-        background: var(--primary-gradient);
+        background: var(--primary-color);
         color: white;
         display: flex;
         align-items: center;

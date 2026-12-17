@@ -80,7 +80,7 @@ class AkhlakPenilaian extends Model
             $nilaiFuzzy = 77.5; // Puncak segitiga (75; 77.5; 80)
         } else {
             $predikat = 'Kurang';
-            $nilaiFuzzy = 37.5; // Puncak segitiga (0; 37.5; 75)
+            $nilaiFuzzy = 65.0; // Puncak kurva segitiga (55; 65; 75)
         }
 
         return [

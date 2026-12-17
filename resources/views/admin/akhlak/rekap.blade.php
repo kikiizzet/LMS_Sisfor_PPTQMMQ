@@ -169,7 +169,7 @@
                     </h5>
                     <small class="text-muted">Total {{ count($rekapData) }} santri terdata</small>
                 </div>
-                <small class="text-muted no-print">Konversi fuzzy: Kurang (37.5), Cukup (77.5), Baik (85.0), Sangat Baik (95.0)</small>
+                <small class="text-muted no-print">Konversi fuzzy: Kurang (65.0), Cukup (77.5), Baik (85.0), Sangat Baik (95.0)</small>
             </div>
 
             <div class="card-body p-0">

@@ -2,7 +2,7 @@
 
 @section('main-content')
 <style>
-    .content-wrapper { background: radial-gradient(circle at top right, #f8faff, #ffffff); min-height: 100vh; }
+    .content-wrapper { background: #f8fafc; min-height: 100vh; }
     .card-main { border: none; border-radius: 24px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05); }
     .form-group label { font-weight: 600; color: #0f172a; margin-bottom: 8px; }
     .form-control, .form-select { border-radius: 12px; border: 2px solid #f0f0f0; padding: 10px 16px; font-size: 0.95rem; transition: all 0.3s ease; }

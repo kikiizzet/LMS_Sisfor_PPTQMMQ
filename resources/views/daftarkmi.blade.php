@@ -17,7 +17,7 @@
     }
 
     [data-theme="dark"] .content-wrapper {
-        background: radial-gradient(circle at top right, #0f172a, #1e293b);
+        background: #0f172a;
     }
 
     .card-main {
@@ -30,7 +30,7 @@
     .avatar-circle {
         width: 40px;
         height: 40px;
-        background: var(--primary-gradient);
+        background: var(--primary-color);
         color: white;
         display: flex;
         align-items: center;
@@ -133,6 +133,11 @@
         <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center" role="alert" style="background: #ecfdf5; color: #065f46;">
             <i class="bi bi-check-circle-fill me-2 fs-5"></i>
             <div>{{ session('success') }}</div>
+        </div>
+        @endif
+        @if(session('error'))
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-4" role="alert">
+            {{ session('error') }}
         </div>
         @endif
 

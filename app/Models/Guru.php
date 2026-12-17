@@ -42,4 +42,14 @@ class Guru extends Model
     {
         return $this->hasMany(AkhlakPenilaian::class, 'guru_id');
     }
+
+    public function tahfidzProgress()
+    {
+        return $this->hasMany(TahfidzProgress::class, 'guru_id');
+    }
+
+    public function santris()
+    {
+        return $this->hasMany(Santri::class, 'guru_id');
+    }
 }
